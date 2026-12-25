@@ -1,0 +1,15 @@
+// Скопировать в Config/Local.xcconfig и заполнить только согласованные значения.
+// DEVELOPMENT_TEAM =
+// PRODUCT_BUNDLE_IDENTIFIER =
+// PULSE_URL_SCHEME =
+// PULSE_APP_ID =
+// PULSE_PAD_APP_ID =
+// PULSE_IDP_HOSTS =
+
+// Снимать комментарии вместе, если выдана группа Cerber.
+// PULSE_GROUP =
+// CODE_SIGN_ENTITLEMENTS = Config/Cerber.entitlements
+
+// Для подписи запроса указываются только идентификаторы уже установленного ключа.
+// PULSE_SIGNING_KEY_ID =
+// PULSE_SIGNING_KEY_TAG =

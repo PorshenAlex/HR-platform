@@ -1,0 +1,425 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		318503EB776252DA900E2D22 /* PulsePlatform in Frameworks */ = {isa = PBXBuildFile; productRef = 5EAEAF084F7920B4EB4D9700 /* PulsePlatform */; };
+		DFABF512CB2A6AF30E7D7880 /* PulsePlatform in Frameworks */ = {isa = PBXBuildFile; productRef = D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		27F20A06E67A757E196A98F2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 985959785319747668373CC6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F7A403C6CDF31E726EF49E1D;
+			remoteInfo = Pulse;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1C73511B56642889ACD4A064 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		9AC3B5AD93CBC0305C62F78F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9C4CBE5617B8C80CCB6D1FB4 /* PulseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA97D1DDD31409501EE8BF8B /* PulseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D8891741D9A09E49C5F95A7A /* Pulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0D04BFEB7D64B71C74FC925C /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		4ED5F3E17C32828ACAE4E049 /* PulseUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PulseUITests;
+			sourceTree = "<group>";
+		};
+		E40618E5198C895AB5E69256 /* PulseTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PulseTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		477FB30C7332959554E92B5C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				318503EB776252DA900E2D22 /* PulsePlatform in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6CE8DF12697D2AB3A233199D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DFABF512CB2A6AF30E7D7880 /* PulsePlatform in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4557CF6C185A114339EDA4C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4EDC8BFAFC6BD936B849F38C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D8891741D9A09E49C5F95A7A /* Pulse.app */,
+				AA97D1DDD31409501EE8BF8B /* PulseTests.xctest */,
+				9C4CBE5617B8C80CCB6D1FB4 /* PulseUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		87E89ABB4C1C551FE08D355D /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				1C73511B56642889ACD4A064 /* App.xcconfig */,
+				9AC3B5AD93CBC0305C62F78F /* Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		EB814BE3CA3B78C0734C5605 = {
+			isa = PBXGroup;
+			children = (
+				0D04BFEB7D64B71C74FC925C /* App */,
+				87E89ABB4C1C551FE08D355D /* Config */,
+				E40618E5198C895AB5E69256 /* PulseTests */,
+				4ED5F3E17C32828ACAE4E049 /* PulseUITests */,
+				4EDC8BFAFC6BD936B849F38C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		11FEE535930570FC5CD8EFB1 /* PulseTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9C8E41DD6EE3C25370D71CE3 /* Build configuration list for PBXNativeTarget "PulseTests" */;
+			buildPhases = (
+				238EF5EB5B93DBCAD2D58A53 /* Sources */,
+				6CE8DF12697D2AB3A233199D /* Frameworks */,
+				C661439A6F6B0FA722B10804 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E40618E5198C895AB5E69256 /* PulseTests */,
+			);
+			name = PulseTests;
+			packageProductDependencies = (
+				D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */,
+			);
+			productName = PulseTests;
+			productReference = AA97D1DDD31409501EE8BF8B /* PulseTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D6DEE54F533DE5E29C1DD527 /* PulseUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 67EAC83B27C58431D3A937D8 /* Build configuration list for PBXNativeTarget "PulseUITests" */;
+			buildPhases = (
+				04649A0F4F142AD5B826D68F /* Sources */,
+				C4557CF6C185A114339EDA4C /* Frameworks */,
+				BB8DAD61647308C4D027C836 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CAC6A50B351C9B11AAA58788 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4ED5F3E17C32828ACAE4E049 /* PulseUITests */,
+			);
+			name = PulseUITests;
+			packageProductDependencies = (
+			);
+			productName = PulseUITests;
+			productReference = 9C4CBE5617B8C80CCB6D1FB4 /* PulseUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		F7A403C6CDF31E726EF49E1D /* Pulse */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 628AA5EDC81686A40C5A992A /* Build configuration list for PBXNativeTarget "Pulse" */;
+			buildPhases = (
+				93FD6ED1473A9E569696A949 /* Sources */,
+				477FB30C7332959554E92B5C /* Frameworks */,
+				19ACD1CFA4A504E8CA6E6402 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0D04BFEB7D64B71C74FC925C /* App */,
+			);
+			name = Pulse;
+			packageProductDependencies = (
+				5EAEAF084F7920B4EB4D9700 /* PulsePlatform */,
+			);
+			productName = Pulse;
+			productReference = D8891741D9A09E49C5F95A7A /* Pulse.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		985959785319747668373CC6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1640;
+			};
+			buildConfigurationList = 32ABB59D0F21325937054F84 /* Build configuration list for PBXProject "Pulse" */;
+			developmentRegion = ru;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ru,
+				en,
+				Base,
+			);
+			mainGroup = EB814BE3CA3B78C0734C5605;
+			packageReferences = (
+				C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4EDC8BFAFC6BD936B849F38C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F7A403C6CDF31E726EF49E1D /* Pulse */,
+				11FEE535930570FC5CD8EFB1 /* PulseTests */,
+				D6DEE54F533DE5E29C1DD527 /* PulseUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		19ACD1CFA4A504E8CA6E6402 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB8DAD61647308C4D027C836 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C661439A6F6B0FA722B10804 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		04649A0F4F142AD5B826D68F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		238EF5EB5B93DBCAD2D58A53 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		93FD6ED1473A9E569696A949 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CAC6A50B351C9B11AAA58788 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F7A403C6CDF31E726EF49E1D /* Pulse */;
+			targetProxy = 27F20A06E67A757E196A98F2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3FCA520066D88E53C6E267FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.hrplatform.pulse.native.PulseUITests;
+				TEST_TARGET_NAME = Pulse;
+			};
+			name = Release;
+		};
+		433548979C024CC63B5F3B8D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_COMPILATION_MODE = singlefile;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		595DFEF931BC949AE44C1AD3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1C73511B56642889ACD4A064 /* App.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		A0FADB8B4B58A4EFF3237DFC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.hrplatform.pulse.native.PulseUITests;
+				TEST_TARGET_NAME = Pulse;
+			};
+			name = Debug;
+		};
+		B1DE935587CF86D2BC194E8C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1C73511B56642889ACD4A064 /* App.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		B800A40FDE6F0A0218D9BCD2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E927568A3BE6B6BB41176A5B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.hrplatform.pulse.native.PulseTests;
+			};
+			name = Debug;
+		};
+		F8EBC9C0099D2DB3BB8051AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.hrplatform.pulse.native.PulseTests;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		32ABB59D0F21325937054F84 /* Build configuration list for PBXProject "Pulse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				433548979C024CC63B5F3B8D /* Debug */,
+				B800A40FDE6F0A0218D9BCD2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		628AA5EDC81686A40C5A992A /* Build configuration list for PBXNativeTarget "Pulse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1DE935587CF86D2BC194E8C /* Debug */,
+				595DFEF931BC949AE44C1AD3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		67EAC83B27C58431D3A937D8 /* Build configuration list for PBXNativeTarget "PulseUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0FADB8B4B58A4EFF3237DFC /* Debug */,
+				3FCA520066D88E53C6E267FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9C8E41DD6EE3C25370D71CE3 /* Build configuration list for PBXNativeTarget "PulseTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E927568A3BE6B6BB41176A5B /* Debug */,
+				F8EBC9C0099D2DB3BB8051AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Platform;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5EAEAF084F7920B4EB4D9700 /* PulsePlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
+			productName = PulsePlatform;
+		};
+		D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
+			productName = PulsePlatform;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 985959785319747668373CC6 /* Project object */;
+}
