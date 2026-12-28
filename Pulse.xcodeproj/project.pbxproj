@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2D691E4386334C979F2EE881 /* DemoAuthorization in Frameworks */ = {isa = PBXBuildFile; productRef = 2D691E4386334C979F2EE882 /* DemoAuthorization */; };
+		2D691E4386334C979F2EE883 /* DemoAuthorization in Frameworks */ = {isa = PBXBuildFile; productRef = 2D691E4386334C979F2EE884 /* DemoAuthorization */; };
 		318503EB776252DA900E2D22 /* PulsePlatform in Frameworks */ = {isa = PBXBuildFile; productRef = 5EAEAF084F7920B4EB4D9700 /* PulsePlatform */; };
 		DFABF512CB2A6AF30E7D7880 /* PulsePlatform in Frameworks */ = {isa = PBXBuildFile; productRef = D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */; };
 /* End PBXBuildFile section */
@@ -53,6 +55,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				318503EB776252DA900E2D22 /* PulsePlatform in Frameworks */,
+				2D691E4386334C979F2EE881 /* DemoAuthorization in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,6 +64,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DFABF512CB2A6AF30E7D7880 /* PulsePlatform in Frameworks */,
+				2D691E4386334C979F2EE883 /* DemoAuthorization in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,6 +129,7 @@
 			name = PulseTests;
 			packageProductDependencies = (
 				D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */,
+				2D691E4386334C979F2EE884 /* DemoAuthorization */,
 			);
 			productName = PulseTests;
 			productReference = AA97D1DDD31409501EE8BF8B /* PulseTests.xctest */;
@@ -171,6 +176,7 @@
 			name = Pulse;
 			packageProductDependencies = (
 				5EAEAF084F7920B4EB4D9700 /* PulsePlatform */,
+				2D691E4386334C979F2EE882 /* DemoAuthorization */,
 			);
 			productName = Pulse;
 			productReference = D8891741D9A09E49C5F95A7A /* Pulse.app */;
@@ -409,6 +415,16 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		2D691E4386334C979F2EE882 /* DemoAuthorization */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
+			productName = DemoAuthorization;
+		};
+		2D691E4386334C979F2EE884 /* DemoAuthorization */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
+			productName = DemoAuthorization;
+		};
 		5EAEAF084F7920B4EB4D9700 /* PulsePlatform */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;

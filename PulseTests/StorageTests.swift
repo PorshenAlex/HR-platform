@@ -11,15 +11,9 @@ struct StorageTests {
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.debugSettings == DebugSettings())
         var value = DebugSettings()
-        value.authorization.stand = .uat
-        value.authorization.vpn = true
-        value.authorization.passwordless = true
         value.appearance = .dark
         value.lockDelay = .minute
-        #if targetEnvironment(simulator)
-        value.demoFirst = true
         value.scenario = .offline
-        #endif
         preferences.saveDebugSettings(value)
         #expect(Preferences(defaults: defaults).debugSettings == value)
         defaults.set(Data("bad".utf8), forKey: "pulse.debug.settings.v1")

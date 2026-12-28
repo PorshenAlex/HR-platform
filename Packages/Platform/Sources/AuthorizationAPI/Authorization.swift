@@ -1,4 +1,20 @@
 import Foundation
+import Observation
+
+public enum AuthorizationMode: Sendable {
+    case demo, standard
+}
+
+/// The app observes a single implementation for the lifetime of a scene.
+@MainActor
+public protocol Authorizing: AnyObject, Observable {
+    var mode: AuthorizationMode { get }
+    var state: LoginState { get }
+    func signIn()
+    func handle(_ url: URL) -> Bool
+    /// End the current session and ignore any outstanding sign-in result.
+    func reset()
+}
 
 public struct Session: Equatable, Sendable {
     public let personID: String

@@ -3,20 +3,23 @@ import Foundation
 import Observation
 
 @MainActor @Observable
-public final class AuthorizationCoordinator {
+public final class AuthorizationCoordinator: Authorizing {
+    public let mode: AuthorizationMode
     public private(set) var state: LoginState = .signedOut
 
     private let identity: any IdentityProvider
-    private let makeVerifier: () -> any SessionVerifying
+    private let makeVerifier: @MainActor () -> any SessionVerifying
     private let reporting: any LoginReporting
     private var verifier: (any SessionVerifying)?
     private var verification: Task<Void, Never>?
 
     public init(
+        mode: AuthorizationMode,
         identity: any IdentityProvider,
         reporting: any LoginReporting,
-        makeVerifier: @escaping () -> any SessionVerifying
+        makeVerifier: @escaping @MainActor () -> any SessionVerifying
     ) {
+        self.mode = mode
         self.identity = identity
         self.reporting = reporting
         self.makeVerifier = makeVerifier
@@ -57,7 +60,7 @@ public final class AuthorizationCoordinator {
             guard state != .signedOut else { return }
             fail(.identity)
         case .locked:
-            // Cerber may replace the window again to unlock an existing account.
+            // An existing account may need to be unlocked again.
             switch state {
             case .signedIn, .verifying: break
             default: return
@@ -66,7 +69,7 @@ public final class AuthorizationCoordinator {
             state = .authenticating
             reporting.record(.started)
         case .wipe:
-            // The SDK can wipe old data during its own login. Never restart it recursively.
+            // Clearing old data during sign-in must not restart the current attempt.
             if state == .authenticating { closeSession() } else { reset() }
         case .userChanged:
             reset()

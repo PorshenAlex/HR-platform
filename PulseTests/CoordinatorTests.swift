@@ -1,5 +1,6 @@
 import AuthorizationAPI
 import AuthorizationImpl
+import DemoAuthorization
 import Foundation
 import Testing
 
@@ -39,7 +40,7 @@ private struct DeferredVerifier: SessionVerifying {
 
 @MainActor
 struct CoordinatorTests {
-    private func waitForResult(_ login: AuthorizationCoordinator) async throws {
+    private func waitForResult(_ login: any Authorizing) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(2))
         while login.state == .verifying, ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(5))
@@ -47,9 +48,58 @@ struct CoordinatorTests {
         try #require(login.state != .verifying)
     }
 
+    @Test func demoCreatesOnlyALocalSession() async throws {
+        let reporter = Identity()
+        let login = DemoAuthorization.make(reporting: reporter)
+        #expect(login.mode == .demo)
+        #expect(login.state == .signedOut)
+        #expect(!login.handle(URL(filePath: "/callback")))
+        login.signIn()
+        login.signIn()
+        try await waitForResult(login)
+        #expect(login.state == .signedIn(Session(personID: "demo", tenant: "demo")))
+        #expect(reporter.succeeded == 1)
+        login.reset()
+        #expect(login.state == .signedOut)
+    }
+
+    @Test(arguments: [LoginFailure.accessDenied, .offline, .updateRequired])
+    func demoReadsScenarioOnEachAttempt(_ failure: LoginFailure) async throws {
+        let reporter = Identity()
+        var attempts = 0
+        let login = DemoAuthorization.make(reporting: reporter) {
+            attempts += 1
+            return attempts == 1 ? failure : nil
+        }
+        login.signIn()
+        try await waitForResult(login)
+        #expect(login.state == .failed(failure))
+        #expect(reporter.succeeded == 0)
+        login.signIn()
+        try await waitForResult(login)
+        #expect(attempts == 2)
+        #expect(reporter.succeeded == 1)
+    }
+
+    @Test func injectedProviderKeepsItsOwnAccessDecision() async throws {
+        let identity = Identity()
+        let login: any Authorizing = AuthorizationCoordinator(
+            mode: .standard, identity: identity, reporting: identity
+        ) {
+            Verifier(failure: .accessDenied)
+        }
+        #expect(login.mode == .standard)
+        login.signIn()
+        #expect(login.handle(URL(filePath: "/callback")))
+        identity.onEvent?(.authenticated)
+        try await waitForResult(login)
+        #expect(login.state == .failed(.accessDenied))
+        #expect(identity.succeeded == 0)
+    }
+
     @Test func loginIsSingleFlightAndRetryable() {
         let identity = Identity()
-        let login = AuthorizationCoordinator(identity: identity, reporting: identity) { Verifier() }
+        let login = AuthorizationCoordinator(mode: .standard, identity: identity, reporting: identity) { Verifier() }
         login.signIn()
         login.signIn()
         #expect(identity.started == 1)
@@ -65,7 +115,7 @@ struct CoordinatorTests {
 
     @Test func verifiesOnceAndResetsWhenUserChanges() async throws {
         let identity = Identity()
-        let login = AuthorizationCoordinator(identity: identity, reporting: identity) { Verifier() }
+        let login = AuthorizationCoordinator(mode: .standard, identity: identity, reporting: identity) { Verifier() }
         login.signIn()
         identity.onEvent?(.authenticated)
         identity.onEvent?(.authenticated)
@@ -77,10 +127,10 @@ struct CoordinatorTests {
         #expect(login.state == .signedOut)
     }
 
-    @Test func retriesOnlyLaunchpadWhileIdentityRemainsUnlocked() async throws {
+    @Test func retriesOnlyVerificationWhileIdentityRemainsUnlocked() async throws {
         let identity = Identity()
         var attempts = 0
-        let login = AuthorizationCoordinator(identity: identity, reporting: identity) {
+        let login = AuthorizationCoordinator(mode: .standard, identity: identity, reporting: identity) {
             attempts += 1
             return Verifier(failure: attempts == 1 ? .offline : nil)
         }
@@ -101,7 +151,7 @@ struct CoordinatorTests {
     @Test(.timeLimit(.minutes(1))) func ignoresStaleSuccessAfterWipe() async throws {
         let identity = Identity()
         let (responses, sink) = AsyncStream<CheckedContinuation<Session, Never>>.makeStream()
-        let login = AuthorizationCoordinator(identity: identity, reporting: identity) {
+        let login = AuthorizationCoordinator(mode: .standard, identity: identity, reporting: identity) {
             DeferredVerifier(responses: sink)
         }
         login.signIn()

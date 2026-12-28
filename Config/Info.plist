@@ -11,55 +11,6 @@
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
-    <key>ApplicationId</key><string>$(PULSE_APP_ID)</string>
-    <key>PadApplicationId</key><string>$(PULSE_PAD_APP_ID)</string>
-    <key>AuthGroupId</key><string>$(PULSE_GROUP)</string>
-    <key>IdPHosts</key><string>$(PULSE_IDP_HOSTS)</string>
-    <key>SigningKeyID</key><string>$(PULSE_SIGNING_KEY_ID)</string>
-    <key>SigningKeyTag</key><string>$(PULSE_SIGNING_KEY_TAG)</string>
-    <key>CFBundleURLTypes</key>
-    <array><dict>
-        <key>CFBundleURLSchemes</key><array><string>$(PULSE_URL_SCHEME)</string></array>
-    </dict></array>
-    <key>LSApplicationQueriesSchemes</key><array><string>otpapp</string><string>otpapp-auth</string></array>
-    <key>NSFaceIDUsageDescription</key><string>Подтвердите вход в Пульс с помощью Face ID.</string>
-    <key>NSCameraUsageDescription</key><string>Камера нужна для сканирования QR-кода при входе.</string>
-    <key>NSAppTransportSecurity</key><dict>
-        <key>NSPinnedDomains</key><dict>
-            <key>hr.sberbank.ru</key><dict>
-                <key>NSPinnedCAIdentities</key><array>
-                <!-- mc_sub_root_ca.2022 -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>BEeqSxjEi56NsW6RgJKG3Sfv1qULqA0whOuecLqOHco=</string></dict>
-                <!-- mc_root_ca.2022 -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>ArgiDAcHKNt3HZrFnlRSHE7drSGng7smz98ZwdsPrjc=</string></dict>
-                <!-- HARICA DV TLS RSA -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>rk2I2etvSahZka3FPKyvABNS0NJaDCduKDeQ5Vvg/Xs=</string></dict>
-                <!-- HARICA_CS -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>aTyaprJFs7AmFjd1CGPq22wkihblLW9LyQyGu/MtcEI=</string></dict>
-                <!-- Hellenic Academic and Research Institutions RootCA 201 -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>UMyGupbbMmPHmkPq0HVT2fVmWeaQfnLYwCZjehzchdw=</string></dict>
-                <!-- SberCA_Ext_intermediate.Reserve -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>StBNet6h9JVhiRNnUJJaqVodKayDe7uOe/7RYUQKlZc=</string></dict>
-                <!-- SberCA_Ext_root.Reserve -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>v5hq7yRUY+L0KLZE4Yuah8/lWCR5ETQj2c04Erdd5LA=</string></dict>
-                <!-- freessl_inter_1 -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>Wt2ZC+IE3Cpf6hRflokHnxyZR+ZD82TqFkj1/fmYndc=</string></dict>
-                <!-- freessl_inter_2 -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>ViiHLiRf5mFIuAut6snED2JS5kL6lZWuzks+ili4/UY=</string></dict>
-                <!-- freessl_root -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>qiYwp7YXsE0KKUureoyqpQFubb5gSDeoOoVxn6tmfrU=</string></dict>
-                <!-- letsencrypt_inter -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>LoMHBotttiDko50Gi13uXW71eIy7LAttI+rYT8wXF4w=</string></dict>
-                <!-- letsencrypt_root -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>fk6IOKit1ild5647BH06ujSIq5XbCgqlbYl6ANhhi88=</string></dict>
-                <!-- ssl_inter -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>0FKBVxnyd4Jq8v8ST+3sjO+WoB7PLBEpSdixbHE1L4g=</string></dict>
-                <!-- ssl_root -->
-                <dict><key>SPKI-SHA256-BASE64</key><string>K89VOmb1cJAN3TK6bf4ezAbJGC1mLcG2Dh97dnwr3VQ=</string></dict>
-                </array>
-            </dict>
-        </dict>
-    </dict>
     <key>UILaunchScreen</key><dict/>
     <key>UIApplicationSceneManifest</key><dict>
         <key>UIApplicationSupportsMultipleScenes</key><false/>

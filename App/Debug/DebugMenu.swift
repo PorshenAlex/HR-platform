@@ -1,6 +1,5 @@
 #if DEBUG
 import AuthorizationAPI
-import AuthorizationImpl
 import DesignSystem
 import StorageKit
 import SwiftUI
@@ -23,41 +22,31 @@ struct DebugMenuPresenter: ViewModifier {
     @State private var presented = false
 
     func body(content: Content) -> some View {
-        Group {
-            if platform.needsRestart {
-                ContentUnavailableView(
-                    "Перезапустите Пульс",
-                    systemImage: "arrow.clockwise",
-                    description: Text("Параметры Cerber изменились. Закройте приложение и откройте его заново или верните прежние настройки в меню отладки.")
-                )
-            } else {
-                content
+        content
+            .overlay(alignment: .topTrailing) {
+                Button { presented = true } label: {
+                    Image(systemName: "ladybug.fill")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.primary)
+                        .frame(width: 40, height: 40)
+                        .background(.thinMaterial, in: Circle())
+                        .overlay(Circle().strokeBorder(.primary.opacity(0.08)))
+                        .frame(width: 48, height: 48)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Меню отладки")
+                .accessibilityIdentifier("debug.open")
+                .keyboardShortcut("d", modifiers: [.command, .shift])
+                .padding(.trailing, 12)
+                .padding(.top, 4)
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            Button { presented = true } label: {
-                Image(systemName: "ladybug.fill")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
-                    .frame(width: 40, height: 40)
-                    .background(.thinMaterial, in: Circle())
-                    .overlay(Circle().strokeBorder(.primary.opacity(0.08)))
-                    .frame(width: 48, height: 48)
-                    .contentShape(Rectangle())
+            .onReceive(NotificationCenter.default.publisher(for: DebugWindow.openMenu)) { _ in
+                presented = true
             }
-            .accessibilityLabel("Меню отладки")
-            .accessibilityIdentifier("debug.open")
-            .keyboardShortcut("d", modifiers: [.command, .shift])
-            .padding(.trailing, 12)
-            .padding(.top, 4)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: DebugWindow.openMenu)) { _ in
-            presented = true
-        }
-        .sheet(isPresented: $presented) {
-            DebugMenu(platform: platform)
-        }
-        .preferredColorScheme(platform.settings.appearance.colorScheme)
+            .sheet(isPresented: $presented) {
+                DebugMenu(platform: platform)
+            }
+            .preferredColorScheme(platform.settings.appearance.colorScheme)
     }
 }
 
@@ -80,7 +69,7 @@ private struct DebugMenu: View {
     @State private var confirmation: Confirmation?
 
     private enum Confirmation: Identifiable {
-        case session, defaults, changeAuth
+        case session, defaults
         var id: Self { self }
     }
 
@@ -94,17 +83,18 @@ private struct DebugMenu: View {
         NavigationStack {
             Form {
                 session
-                authorization
-                #if targetEnvironment(simulator)
-                simulation
-                #endif
+                if platform.authorization.mode == .demo {
+                    simulation
+                }
                 appSettings
                 diagnostics
                 Section {
                     Button("Восстановить настройки", role: .destructive) { confirmation = .defaults }
                         .accessibilityIdentifier("debug.defaults")
                 } footer: {
-                    Text("Пульс \(platform.build.version) (\(platform.build.build)) · Debug")
+                    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+                    let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+                    Text("Пульс \(version) (\(build)) · Debug")
                 }
             }
             .navigationTitle("Меню отладки")
@@ -114,15 +104,8 @@ private struct DebugMenu: View {
                     Button("Отмена") { dismiss() }.accessibilityIdentifier("debug.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") {
-                        if draft.authorization != platform.settings.authorization,
-                           platform.coordinator.state != .signedOut {
-                            confirmation = .changeAuth
-                        } else {
-                            apply()
-                        }
-                    }
-                    .accessibilityIdentifier("debug.apply")
+                    Button("Готово", action: apply)
+                        .accessibilityIdentifier("debug.apply")
                 }
             }
             .alert(item: $confirmation, content: confirm)
@@ -134,16 +117,16 @@ private struct DebugMenu: View {
     private var session: some View {
         Section {
             HStack(spacing: 12) {
-                Image(systemName: platform.isDemo ? "play.circle.fill" : "person.badge.key.fill")
+                Image(systemName: platform.authorization.mode == .demo ? "play.circle.fill" : "person.badge.key.fill")
                     .font(.title2)
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(sessionTitle).font(.headline).accessibilityIdentifier("debug.session")
-                    Text(platform.build.appID).font(.subheadline.monospaced()).foregroundStyle(.secondary)
+                    Text(Bundle.main.bundleIdentifier ?? "").font(.subheadline.monospaced()).foregroundStyle(.secondary)
                 }
             }
-            if platform.coordinator.state != .signedOut {
+            if platform.authorization.state != .signedOut {
                 Button("Сбросить сессию Пульса", role: .destructive) { confirmation = .session }
                     .accessibilityIdentifier("debug.resetSession")
             }
@@ -151,64 +134,30 @@ private struct DebugMenu: View {
     }
 
     private var sessionTitle: String {
-        switch platform.coordinator.state {
+        switch platform.authorization.state {
         case .signedOut: "Вход не выполнен"
-        case .authenticating: "Вход через Cerber"
+        case .authenticating: "Выполняется вход"
         case .verifying: "Проверка доступа"
-        case .signedIn: platform.isDemo ? "Демосессия" : "Вход через Cerber выполнен"
+        case .signedIn: platform.authorization.mode == .demo ? "Демосессия" : "Вход выполнен"
         case .failed(let reason): "Ошибка входа · \(reason.rawValue)"
         }
     }
 
-    private var authorization: some View {
-        let environment = draft.authorization.environment
-        return Section {
-            Picker("Стенд", selection: $draft.authorization.stand) {
-                Text("DEV").tag(DebugSettings.Authorization.Stand.dev)
-                Text("ИФТ").tag(DebugSettings.Authorization.Stand.ift)
-                Text("ПСИ").tag(DebugSettings.Authorization.Stand.uat)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("debug.stand")
-            Toggle("Адрес для VPN", isOn: $draft.authorization.vpn)
-                .accessibilityIdentifier("debug.vpn")
-            LabeledContent("Сервер", value: environment.host)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Сервер")
-                .accessibilityValue(environment.host)
-                .accessibilityIdentifier("debug.host")
-            LabeledContent("Cerber", value: environment.cerberName)
-            Toggle("Беспарольный вход", isOn: $draft.authorization.passwordless)
-                .accessibilityIdentifier("debug.passwordless")
-        } header: {
-            Text("Авторизация")
-        } footer: {
-            if let started = platform.startedAuthorization, started != draft.authorization {
-                Text("Cerber уже запущен. Для применения этих настроек перезапустите Пульс. Текущий сервер — \(started.environment.host).")
-            } else {
-                Text("VPN подключается отдельно. Беспарольный вход зависит от политики корпоративного устройства.")
-            }
-        }
-    }
-
-    #if targetEnvironment(simulator)
     private var simulation: some View {
-        Section("Симулятор") {
-            Picker("Основной вход", selection: $draft.demoFirst) {
-                Text("Cerber").tag(false)
-                Text("Демо").tag(true)
-            }
-            .accessibilityIdentifier("debug.preferredLogin")
-            Picker("Ответ демосервера", selection: $draft.scenario) {
+        Section {
+            Picker("Результат входа", selection: $draft.scenario) {
                 Text("Успех").tag(DebugSettings.Scenario.success)
                 Text("Нет доступа").tag(DebugSettings.Scenario.denied)
                 Text("Нет сети").tag(DebugSettings.Scenario.offline)
                 Text("Нужно обновление").tag(DebugSettings.Scenario.update)
             }
             .accessibilityIdentifier("debug.scenario")
+        } header: {
+            Text("Деморежим")
+        } footer: {
+            Text("Сценарий применяется при следующей попытке входа.")
         }
     }
-    #endif
 
     private var appSettings: some View {
         Section {
@@ -262,16 +211,11 @@ private struct DebugMenu: View {
                   secondaryButton: .cancel(Text("Отмена")))
         case .session:
             Alert(title: Text("Сбросить сессию Пульса?"),
-                  message: Text("Вы вернётесь на экран входа. Учётная запись Cerber сохранится. Несохранённые настройки будут отменены."),
+                  message: Text("Вы вернётесь на экран входа. Несохранённые настройки будут отменены."),
                   primaryButton: .destructive(Text("Сбросить")) {
-                      platform.resetSession()
+                      platform.authorization.reset()
                       dismiss()
                   },
-                  secondaryButton: .cancel(Text("Отмена")))
-        case .changeAuth:
-            Alert(title: Text("Изменить параметры входа?"),
-                  message: Text("Текущая сессия Пульса завершится."),
-                  primaryButton: .destructive(Text("Применить"), action: apply),
                   secondaryButton: .cancel(Text("Отмена")))
         }
     }

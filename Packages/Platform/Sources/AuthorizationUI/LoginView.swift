@@ -5,36 +5,16 @@ import SwiftUI
 public struct LoginView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.verticalSizeClass) private var verticalSize
-    private let state: LoginState
-    private struct Option {
-        let title: String
-        let id: String
-        let action: () -> Void
+    private let authorization: any Authorizing
+
+    public init(authorization: any Authorizing) {
+        self.authorization = authorization
     }
 
-    private var hint = "Используйте корпоративную\nучётную запись для входа"
-    private var primary: Option
-    private var secondary: Option?
-
-    public init(state: LoginState, signIn: @escaping () -> Void) {
-        self.state = state
-        primary = Option(title: state == .signedOut ? "Войти" : "Попробовать снова",
-                         id: "login.cerber", action: signIn)
+    private var buttonTitle: String {
+        if case .failed = authorization.state { return "Попробовать снова" }
+        return authorization.mode == .demo ? "Войти в деморежиме" : "Войти"
     }
-
-    #if DEBUG && targetEnvironment(simulator)
-    public init(state: LoginState, signIn: @escaping () -> Void, demo: @escaping () -> Void,
-                demoFirst: Bool) {
-        self.init(state: state, signIn: signIn)
-        if demoFirst {
-            hint = "Демонстрационный режим\nбез подключения к сети"
-            primary = Option(title: "Войти в деморежиме", id: "login.demo", action: demo)
-            secondary = Option(title: "Войти через Cerber", id: "login.cerber", action: signIn)
-        } else {
-            secondary = Option(title: "Демо-вход без сети", id: "login.demo", action: demo)
-        }
-    }
-    #endif
 
     public var body: some View {
         GeometryReader { proxy in
@@ -65,28 +45,23 @@ public struct LoginView: View {
     }
 
     @ViewBuilder private var controls: some View {
-        switch state {
+        switch authorization.state {
         case .authenticating, .verifying:
-            ProgressView(state == .verifying ? "Проверяем доступ…" : "Выполняем вход…")
+            ProgressView(authorization.state == .verifying ? "Проверяем доступ…" : "Выполняем вход…")
                 .controlSize(.large)
                 .frame(minHeight: 140)
         case .signedOut, .failed:
             VStack(spacing: 20) {
-                if case .failed(let reason) = state {
+                if case .failed(let reason) = authorization.state {
                     Text(reason.message)
                         .accessibilityIdentifier("login.error")
-                } else {
-                    Text(hint)
+                } else if authorization.mode == .demo {
+                    Text("Для входа не нужны сеть\nи учётная запись")
                         .foregroundStyle(Color.primary.opacity(0.68))
                 }
-                Button(primary.title, action: primary.action)
+                Button(buttonTitle, action: authorization.signIn)
                     .buttonStyle(PulsePrimaryButton())
-                    .accessibilityIdentifier(primary.id)
-                if let secondary {
-                    Button(secondary.title, action: secondary.action)
-                        .frame(minHeight: 44)
-                        .accessibilityIdentifier(secondary.id)
-                }
+                    .accessibilityIdentifier(authorization.mode == .demo ? "login.demo" : "login.signIn")
             }
         case .signedIn:
             EmptyView()
@@ -100,7 +75,7 @@ private extension LoginFailure {
         case .identity: "Не удалось подтвердить вход. Попробуйте ещё раз."
         case .offline: "Проверьте подключение к сети и повторите вход."
         case .accessDenied: "У этой учётной записи нет доступа к Пульсу."
-        case .updateRequired: "Для входа обновите Пульс в корпоративном магазине."
+        case .updateRequired: "Для входа обновите Пульс."
         case .configuration: "Не удалось настроить доступ. Обратитесь в поддержку."
         case .invalidResponse, .unavailable: "Не удалось проверить доступ. Попробуйте позже."
         }

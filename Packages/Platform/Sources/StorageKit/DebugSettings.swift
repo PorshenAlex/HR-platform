@@ -2,27 +2,15 @@
 import Foundation
 
 public struct DebugSettings: Codable, Equatable, Sendable {
-    public struct Authorization: Codable, Equatable, Sendable {
-        public enum Stand: String, Codable, Sendable { case ift, dev, uat }
-        public var stand: Stand = .ift
-        public var vpn = false
-        public var passwordless = false
-    }
-
+    public enum Scenario: String, Codable, Sendable { case success, denied, offline, update }
     public enum Appearance: String, Codable, Sendable { case system, light, dark }
     public enum LockDelay: Int, Codable, Sendable {
         case immediately = 0, minute = 60, fiveMinutes = 300, tenMinutes = 600
     }
 
-    public var authorization = Authorization()
+    public var scenario: Scenario = .success
     public var appearance: Appearance = .system
     public var lockDelay: LockDelay = .tenMinutes
-
-    #if targetEnvironment(simulator)
-    public enum Scenario: String, Codable, Sendable { case success, denied, offline, update }
-    public var demoFirst = false
-    public var scenario: Scenario = .success
-    #endif
 
     public init() {}
 }

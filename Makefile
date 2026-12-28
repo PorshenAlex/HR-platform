@@ -4,18 +4,12 @@ PHONE ?= platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5
 PAD ?= platform=iOS Simulator,name=iPad Pro 11-inch (M4),OS=17.5
 SIMULATORS = -destination '$(PHONE)' -destination '$(PAD)' -parallel-testing-enabled NO
 
-.PHONY: build bootstrap test release-check cerber-smoke
-build: bootstrap
+.PHONY: build test release-check
+build:
 	$(XCODE) -destination 'generic/platform=iOS Simulator' build
 
-bootstrap:
-	./Scripts/bootstrap.sh
-
-test: bootstrap
+test:
 	$(XCODE) $(SIMULATORS) test
 
-release-check: bootstrap
+release-check:
 	$(XCODE) -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
-
-cerber-smoke: bootstrap
-	$(XCODE) $(SIMULATORS) SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG PULSE_SDK_SMOKE" -only-testing:PulseUITests/CerberSmoke test

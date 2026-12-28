@@ -1,6 +1,6 @@
 import AuthorizationAPI
-import AuthorizationImpl
 import AuthorizationUI
+import DesignSystem
 import SwiftUI
 import UIKit
 
@@ -17,7 +17,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
-    private let platform = Platform()
+    private let platform = AppComposition.makePlatform()
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
@@ -38,7 +38,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func open(_ contexts: Set<UIOpenURLContext>) {
-        for context in contexts where platform.coordinator.handle(context.url) { break }
+        for context in contexts where platform.authorization.handle(context.url) { break }
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
@@ -62,19 +62,22 @@ private struct RootView: View {
     }
 
     @ViewBuilder private var content: some View {
-        let coordinator = platform.coordinator
-        if case .signedIn = coordinator.state {
-            Color(uiColor: .systemBackground)
-                .ignoresSafeArea()
-                .accessibilityElement(children: .ignore)
-                .accessibilityIdentifier("session.empty")
+        let authorization = platform.authorization
+        if case .signedIn = authorization.state {
+            VStack(spacing: 24) {
+                PulseWordmark()
+                Text(authorization.mode == .demo ? "Деморежим" : "Вход выполнен")
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("session.mode")
+                Button("Выйти", action: authorization.reset)
+                    .buttonStyle(.bordered)
+                    .tint(PulsePalette.accent)
+                    .accessibilityIdentifier("session.signOut")
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            #if DEBUG && targetEnvironment(simulator)
-            LoginView(state: coordinator.state, signIn: platform.signIn, demo: platform.demoSignIn,
-                      demoFirst: coordinator.state == .signedOut ? platform.settings.demoFirst : platform.isDemo)
-            #else
-            LoginView(state: coordinator.state, signIn: platform.signIn)
-            #endif
+            LoginView(authorization: authorization)
         }
     }
 }
