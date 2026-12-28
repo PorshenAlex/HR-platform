@@ -51,6 +51,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 
 private struct RootView: View {
+    @Environment(\.pulseTheme) private var theme
     let platform: Platform
 
     var body: some View {
@@ -64,18 +65,14 @@ private struct RootView: View {
     @ViewBuilder private var content: some View {
         let authorization = platform.authorization
         if case .signedIn = authorization.state {
-            VStack(spacing: 24) {
-                PulseWordmark()
+            PulseActionPage("Пульс") {
                 Text(authorization.mode == .demo ? "Деморежим" : "Вход выполнен")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
+                    .pulseFont(.headline)
+                    .foregroundStyle(theme.colors[.text(.secondary)])
                     .accessibilityIdentifier("session.mode")
-                Button("Выйти", action: authorization.reset)
-                    .buttonStyle(.bordered)
-                    .tint(PulsePalette.accent)
+                PulseButtonView(.secondary(title: "Выйти", action: authorization.reset))
                     .accessibilityIdentifier("session.signOut")
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             LoginView(authorization: authorization)
         }

@@ -59,6 +59,60 @@ final class PulseUITests: XCTestCase {
             .withOffset(CGVector(dx: -32, dy: 0)).tap()
     }
 
+    func testDesignCatalogExposesValuesAndAccessState() {
+        let app = testApp()
+        app.launch()
+        openMenu(app)
+        let catalog = app.buttons["debug.design"]
+        if !catalog.isHittable { app.swipeUp() }
+        catalog.tap()
+        let index = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Индекс")).firstMatch
+        XCTAssertTrue(index.waitForExistence(timeout: 3))
+        XCTAssertEqual(index.value as? String, "77,9%")
+        attachScreenshot(app, name: "Analytics")
+        if !app.buttons["Сотрудники"].exists { app.buttons["Раздел"].tap() }
+        app.buttons["Сотрудники"].tap()
+        let record = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "Сосновская Мария Олеговна")).firstMatch
+        XCTAssertTrue(record.waitForExistence(timeout: 3))
+        XCTAssertTrue((record.value as? String)?.contains("Нет доступа") == true)
+        attachScreenshot(app, name: "People")
+        if !app.buttons["Токены"].exists { app.buttons["Раздел"].tap() }
+        app.buttons["Токены"].tap()
+        XCTAssertTrue(app.staticTexts["Главная"].firstMatch.waitForExistence(timeout: 3))
+        attachScreenshot(app, name: "Tokens")
+    }
+
+    func testDarkDesignCatalogAndLogin() throws {
+        let app = testApp()
+        app.launch()
+        openMenu(app)
+        app.buttons["debug.appearance"].tap()
+        app.buttons["Тёмная"].tap()
+        let catalog = app.buttons["debug.design"]
+        if !catalog.isHittable { app.swipeUp() }
+        catalog.tap()
+        XCTAssertTrue(app.staticTexts["Вовлечённость"].firstMatch.waitForExistence(timeout: 5))
+        attachScreenshot(app, name: "DarkAnalytics")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["debug.apply"].tap()
+        XCTAssertTrue(app.buttons["login.demo"].waitForExistence(timeout: 5))
+        attachScreenshot(app, name: "DarkLogin")
+        try app.performAccessibilityAudit(for: [.hitRegion, .sufficientElementDescription, .textClipped])
+    }
+
+    func testLargestTextKeepsLoginAvailable() {
+        let app = testApp()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let button = app.buttons["login.demo"]
+        XCTAssertTrue(button.waitForExistence(timeout: 8))
+        if !button.isHittable { app.swipeUp() }
+        XCTAssertTrue(button.isHittable)
+        attachScreenshot(app, name: "LargeText")
+        signIn(app)
+    }
+
     func testDebugMenuAfterDemoAndSessionReset() {
         let app = testApp()
         app.launch()

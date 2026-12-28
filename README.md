@@ -12,6 +12,10 @@
 
 Экран входа на [iPhone](Docs/Screenshots/iPhone.png) и [iPad](Docs/Screenshots/iPad.png).
 
+## Дизайн-система
+
+[Карта экранов, токенов и компонентов](Docs/DesignSystem.md) описывает источники из Pulse Design, работу с темой и проверку доступности. В Debug откройте меню с жуком и выберите **Дизайн-система**. В каталоге есть [аналитика](Docs/Screenshots/Analytics-iPad.png), [сотрудники](Docs/Screenshots/People-iPhone.png) и токены. Данные каталога не входят в Release.
+
 ## Как подключить другую аутентификацию
 
 [AuthorizationAPI](Packages/Platform/Sources/AuthorizationAPI/Authorization.swift) доступен как отдельный продукт [пакета Platform](Packages/Platform/Package.swift). Приложение и экран входа используют протокол `Authorizing`. [DemoAuthorization](Packages/Platform/Sources/DemoAuthorization/DemoAuthorization.swift) подключается отдельно в [AppComposition.makePlatform()](App/AppComposition.swift). В `PulsePlatform` демо не входит.

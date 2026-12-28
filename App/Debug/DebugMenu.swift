@@ -18,27 +18,18 @@ final class DebugWindow: UIWindow {
 }
 
 struct DebugMenuPresenter: ViewModifier {
+    @Environment(\.pulseTheme) private var theme
     let platform: Platform
     @State private var presented = false
 
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .topTrailing) {
-                Button { presented = true } label: {
-                    Image(systemName: "ladybug.fill")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.primary)
-                        .frame(width: 40, height: 40)
-                        .background(.thinMaterial, in: Circle())
-                        .overlay(Circle().strokeBorder(.primary.opacity(0.08)))
-                        .frame(width: 48, height: 48)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Меню отладки")
-                .accessibilityIdentifier("debug.open")
-                .keyboardShortcut("d", modifiers: [.command, .shift])
-                .padding(.trailing, 12)
-                .padding(.top, 4)
+                PulseButtonView(.icon(.debug, label: "Меню отладки") { presented = true })
+                    .accessibilityIdentifier("debug.open")
+                    .keyboardShortcut("d", modifiers: [.command, .shift])
+                    .padding(.trailing, theme.metrics.space.row)
+                    .padding(.top, theme.metrics.space.tight)
             }
             .onReceive(NotificationCenter.default.publisher(for: DebugWindow.openMenu)) { _ in
                 presented = true
@@ -62,7 +53,7 @@ private extension DebugSettings.Appearance {
 
 private struct DebugMenu: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.pulseTheme) private var theme
     let platform: Platform
     @State private var draft: DebugSettings
     @State private var logEnabled: Bool
@@ -111,19 +102,19 @@ private struct DebugMenu: View {
             .alert(item: $confirmation, content: confirm)
         }
         .preferredColorScheme(draft.appearance.colorScheme)
-        .tint(scheme == .dark ? .mint : PulsePalette.accent)
+        .tint(theme.colors[.text(.accent)])
     }
 
     private var session: some View {
         Section {
-            HStack(spacing: 12) {
-                Image(systemName: platform.authorization.mode == .demo ? "play.circle.fill" : "person.badge.key.fill")
-                    .font(.title2)
+            HStack(spacing: theme.metrics.space.row) {
+                Image(systemName: theme.icons[platform.authorization.mode == .demo ? .demo : .account])
+                    .pulseFont(.title)
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(sessionTitle).font(.headline).accessibilityIdentifier("debug.session")
-                    Text(Bundle.main.bundleIdentifier ?? "").font(.subheadline.monospaced()).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: theme.metrics.space.hair) {
+                    Text(sessionTitle).pulseFont(.headline).accessibilityIdentifier("debug.session")
+                    Text(Bundle.main.bundleIdentifier ?? "").pulseFont(.code).foregroundStyle(theme.colors[.text(.secondary)])
                 }
             }
             if platform.authorization.state != .signedOut {
@@ -188,9 +179,11 @@ private struct DebugMenu: View {
             NavigationLink {
                 DebugJournal(file: platform.diagnosticFile)
             } label: {
-                Label("Журнал входа", systemImage: "list.bullet.rectangle")
+                Label("Журнал входа", systemImage: theme.icons[.journal])
             }
             .accessibilityIdentifier("debug.journal")
+            NavigationLink("Дизайн-система") { DesignCatalog() }
+                .accessibilityIdentifier("debug.design")
         }
     }
 

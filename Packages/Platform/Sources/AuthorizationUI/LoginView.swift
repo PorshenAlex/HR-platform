@@ -3,8 +3,8 @@ import DesignSystem
 import SwiftUI
 
 public struct LoginView: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.verticalSizeClass) private var verticalSize
+    @Environment(\.pulseTheme) private var theme
+    @AccessibilityFocusState private var errorFocused: Bool
     private let authorization: any Authorizing
 
     public init(authorization: any Authorizing) {
@@ -17,54 +17,28 @@ public struct LoginView: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            let compact = verticalSize == .compact || proxy.size.height < 500
-            ScrollView {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 24)
-                    PulseWordmark()
-                    if !compact {
-                        Spacer(minLength: 24)
-                        PulseRibbon()
-                            .frame(height: min(320, proxy.size.height * 0.34))
-                    }
-                    Spacer(minLength: 28)
-                    controls
-                        .frame(maxWidth: 380)
-                        .padding(.horizontal, 24)
-                    Spacer(minLength: 24)
-                        .frame(maxHeight: 76)
-                }
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-        }
-        .background(PulsePalette.background(scheme).ignoresSafeArea())
-        .multilineTextAlignment(.center)
-        .tint(scheme == .dark ? .mint : PulsePalette.accent)
-    }
-
-    @ViewBuilder private var controls: some View {
-        switch authorization.state {
-        case .authenticating, .verifying:
-            ProgressView(authorization.state == .verifying ? "Проверяем доступ…" : "Выполняем вход…")
-                .controlSize(.large)
-                .frame(minHeight: 140)
-        case .signedOut, .failed:
-            VStack(spacing: 20) {
+        PulseActionPage("Пульс") {
+            switch authorization.state {
+            case .authenticating, .verifying:
+                PulseStatusView(.loading(authorization.state == .verifying ? "Проверяем доступ…" : "Выполняем вход…"))
+            case .signedOut, .failed:
                 if case .failed(let reason) = authorization.state {
                     Text(reason.message)
+                        .pulseFont(.body)
+                        .foregroundStyle(theme.colors[.text(.negative)])
                         .accessibilityIdentifier("login.error")
+                        .accessibilityFocused($errorFocused)
+                        .onAppear { errorFocused = true }
                 } else if authorization.mode == .demo {
-                    Text("Для входа не нужны сеть\nи учётная запись")
-                        .foregroundStyle(Color.primary.opacity(0.68))
+                    Text("Для входа не нужны сеть и учётная запись")
+                        .pulseFont(.body)
+                        .foregroundStyle(theme.colors[.text(.secondary)])
                 }
-                Button(buttonTitle, action: authorization.signIn)
-                    .buttonStyle(PulsePrimaryButton())
+                PulseButtonView(.primary(title: buttonTitle, action: authorization.signIn))
                     .accessibilityIdentifier(authorization.mode == .demo ? "login.demo" : "login.signIn")
+            case .signedIn:
+                EmptyView()
             }
-        case .signedIn:
-            EmptyView()
         }
     }
 }

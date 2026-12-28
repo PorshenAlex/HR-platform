@@ -1,8 +1,10 @@
 #if DEBUG
+import DesignSystem
 import StorageKit
 import SwiftUI
 
 struct DebugJournal: View {
+    @Environment(\.pulseTheme) private var theme
     let file: DiagnosticFile
     @State private var entries: [Entry] = []
     @State private var confirmClear = false
@@ -39,7 +41,7 @@ struct DebugJournal: View {
         }
         .overlay {
             if entries.isEmpty {
-                ContentUnavailableView("Нет событий", systemImage: "list.bullet.rectangle",
+                ContentUnavailableView("Нет событий", systemImage: theme.icons[.journal],
                                        description: Text("Включите запись в меню отладки и выполните вход."))
             }
         }
