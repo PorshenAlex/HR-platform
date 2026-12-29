@@ -146,13 +146,14 @@
   },
   "AppUpdate": {
     "title": "Сравнение версий и рекомендации обновления",
-    "aliases": ["update", "version", "обновление", "версия", "AppUpdateTestKit"],
-    "flow": "ConfigAppUpdateService читает объект через ConfigReading и пересчитывает решение AppUpdatePolicy. Проверка правил отделена от UI. Сценарий updateRequired при демовходе задаёт PulsePackage, этот сервис в демо не подключён.",
+    "aliases": ["update", "version", "обновление", "версия", "AppUpdateTestKit", "soft", "отсрочка"],
+    "flow": "ConfigAppUpdateService читает ConfigReading. requirements реагирует на снимки и истечение отсрочки. dismiss сохраняет пару версий через ScopedPreferences, hard не подавляется. Демосценарий updateRequired задаёт PulsePackage отдельно.",
     "read": [
       "Sources/AppUpdateImpl/ConfigAppUpdateService.swift",
       "Sources/AppUpdateAPI/AppUpdateRequirement.swift#enum AppUpdatePolicy",
       "Sources/AppUpdateAPI/AppVersion.swift",
-      "Sources/AppUpdateTestKit/Mocks.swift"
+      "Sources/AppUpdateTestKit/Mocks.swift",
+      "Sources/AppUpdateAPI/AppUpdateService.swift#protocol AppUpdateMonitoring"
     ]
   },
   "Files": {

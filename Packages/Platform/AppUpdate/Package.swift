@@ -10,16 +10,20 @@ let package = Package(
         .library(name: "AppUpdateImpl", targets: ["AppUpdateImpl"])
     ],
     dependencies: [
+        .package(path: "../StorageKit"),
         .package(path: "../RemoteConfig")
     ],
     targets: [
         .target(name: "AppUpdateAPI"),
         .target(name: "AppUpdateImpl", dependencies: [
             "AppUpdateAPI",
+            .product(name: "StorageKitAPI", package: "StorageKit"),
             .product(name: "RemoteConfigAPI", package: "RemoteConfig")
         ]),
         .target(name: "AppUpdateTestKit", dependencies: ["AppUpdateAPI"]),
         .testTarget(name: "AppUpdateTests", dependencies: ["AppUpdateTestKit", "AppUpdateAPI", "AppUpdateImpl",
+            .product(name: "StorageKitImpl", package: "StorageKit"),
+            .product(name: "RemoteConfigTestKit", package: "RemoteConfig"),
             .product(name: "RemoteConfigAPI", package: "RemoteConfig")])
     ]
 )
