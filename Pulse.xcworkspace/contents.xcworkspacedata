@@ -8,5 +8,6 @@
       <FileRef location="group:DevSupport"/>
       <FileRef location="group:Diagnostics"/>
       <FileRef location="group:StorageKit"/>
+      <FileRef location="group:RemoteConfig"/>
    </Group>
 </Workspace>

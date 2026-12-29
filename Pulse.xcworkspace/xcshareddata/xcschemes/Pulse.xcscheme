@@ -13,6 +13,9 @@
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="PulsePackageTests" BuildableName="PulsePackageTests.xctest" BlueprintName="PulsePackageTests" ReferencedContainer="container:PulsePackage"/>
          </TestableReference>
          <TestableReference skipped="NO" parallelizable="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="RemoteConfigTests" BuildableName="RemoteConfigTests.xctest" BlueprintName="RemoteConfigTests" ReferencedContainer="container:Packages/Platform/RemoteConfig"/>
+         </TestableReference>
+         <TestableReference skipped="NO" parallelizable="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AuthorizationTests" BuildableName="AuthorizationTests.xctest" BlueprintName="AuthorizationTests" ReferencedContainer="container:Packages/Platform/Authorization"/>
          </TestableReference>
          <TestableReference skipped="NO" parallelizable="NO">
