@@ -4,8 +4,10 @@ import RemoteConfigAPI
 import StorageKitAPI
 
 @MainActor @Observable
-public final class RemoteConfig: RemoteConfigService {
-    public let defaults: ConfigValues
+public final class RemoteConfig: RemoteConfigService, ConfigChangeReporting {
+    public let schema: ConfigSchema
+    public var defaults: ConfigValues { schema.defaults }
+    @ObservationIgnored private var changes: [UUID: AsyncStream<Set<String>>.Continuation] = [:]
     public private(set) var values: ConfigValues
     public private(set) var remote: ConfigValues = [:]
     public private(set) var updatedAt: Date?
@@ -28,17 +30,29 @@ public final class RemoteConfig: RemoteConfigService {
     @ObservationIgnored private var closed = false
     @ObservationIgnored private var streams: [UUID: AsyncStream<ConfigValues>.Continuation] = [:]
 
-    public init(
+    public convenience init(
         defaults: ConfigValues,
         scope: String,
         storage: (any PreferencesStoring)? = nil,
         maxAge: TimeInterval = 86_400,
         loader: ConfigLoader? = nil
     ) {
+        guard let schema = try? ConfigSchema(defaults: defaults) else {
+            preconditionFailure("Invalid defaults")
+        }
+        self.init(schema: schema, scope: scope, storage: storage, maxAge: maxAge, loader: loader)
+    }
+
+    public init(
+        schema: ConfigSchema,
+        scope: String,
+        storage: (any PreferencesStoring)? = nil,
+        maxAge: TimeInterval = 86_400,
+        loader: ConfigLoader? = nil
+    ) {
         precondition(!scope.isEmpty && maxAge.isFinite && maxAge > 0)
-        precondition(defaults.allSatisfy { !$0.key.isEmpty && $0.value != .null })
-        self.defaults = defaults
-        self.values = defaults
+        self.schema = schema
+        self.values = schema.defaults
         self.storage = storage
         self.loader = loader
         self.maxAge = maxAge
@@ -59,6 +73,19 @@ public final class RemoteConfig: RemoteConfigService {
         expiry?.cancel()
         refreshTask?.cancel()
         for stream in streams.values { stream.finish() }
+        for sink in changes.values { sink.finish() }
+    }
+
+    /// Deltas only. Distinct from the coalesced snapshot stream.
+    public var changedKeys: AsyncStream<Set<String>> {
+        let id = UUID()
+        let (stream, sink) = AsyncStream<Set<String>>.makeStream()
+        guard !closed else { sink.finish(); return stream }
+        sink.onTermination = { [weak self] _ in
+            Task { @MainActor in self?.changes[id] = nil }
+        }
+        changes[id] = sink
+        return stream
     }
 
     public var updates: AsyncStream<ConfigValues> {
@@ -113,6 +140,8 @@ public final class RemoteConfig: RemoteConfigService {
         publish()
         for stream in streams.values { stream.finish() }
         streams.removeAll()
+        for sink in changes.values { sink.finish() }
+        changes.removeAll()
     }
 
     private func scheduleExpiry(from date: Date) {
@@ -128,7 +157,7 @@ public final class RemoteConfig: RemoteConfigService {
     }
 
     private func accepted(_ incoming: ConfigValues) -> ConfigValues {
-        incoming.filter { defaults[$0.key]?.kind == $0.value.kind && (try? JSONEncoder().encode($0.value)) != nil }
+        incoming.filter { schema.accepts($0.value, for: $0.key) }
     }
 
     private func publish() {
@@ -136,8 +165,11 @@ public final class RemoteConfig: RemoteConfigService {
         #if DEBUG
         next.merge(overrides) { _, new in new }
         #endif
+        next = schema.effectiveValues(next)
         guard next != values else { return }
+        let changed = Set(next.keys.filter { next[$0] != values[$0] })
         values = next
+        for sink in changes.values { sink.yield(changed) }
         for stream in streams.values { stream.yield(next) }
     }
 }

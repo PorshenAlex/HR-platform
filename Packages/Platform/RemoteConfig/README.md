@@ -54,3 +54,23 @@ import Testing
     #expect(await stream.next() == nil)
 }
 ```
+
+## Иерархия, типы и изменения ключей
+
+```swift
+let schema = try ConfigSchema(
+    defaults: ["enabled": .bool(false), "mode": .string("list")],
+    parents: ["mode": "enabled"],
+    variations: ["mode": ["list", "grid"]]
+)
+let config = RemoteConfig(schema: schema, scope: "reader")
+let mode = ConfigKey<String>("mode")
+let current = try config.read(mode)
+for await keys in config.changedKeys where keys.contains(mode.name) {
+    // Перечитайте mode на MainActor.
+}
+```
+
+Схема отклоняет циклы, отсутствующих и нелогических родителей, а также недопустимые исходные варианты. Выключенный предок принудительно выключает дочерний Bool и возвращает остальным ключам defaults. Подмены сохраняются до включения. Неизвестный вариант из сети отбрасывается, локальная правка с таким вариантом отклоняется целиком. ConfigKey принимает Decodable, включая строковые enum. Отсутствующий ключ даёт nil, несовместимый тип вызывает ошибку.
+
+Для отдельных изменений внедрите `ConfigChangeReporting`. Каждый подписчик получает набор реально изменившихся итоговых ключей, включая зависимые, без начального события. Поток не объединяет события, поэтому потребляйте его сразу и отменяйте задачу при уходе с экрана. Для медленных подписчиков используйте `updates` с последним снимком.

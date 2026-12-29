@@ -22,6 +22,11 @@ public extension ConfigReading {
 }
 
 @MainActor
+public protocol ConfigChangeReporting: ConfigReading {
+    var changedKeys: AsyncStream<Set<String>> { get }
+}
+
+@MainActor
 public protocol RemoteConfigService: ConfigReading {
     @discardableResult func refresh(force: Bool) async -> Bool
     /// Permanently close this instance and clear its scoped data.
@@ -31,6 +36,7 @@ public protocol RemoteConfigService: ConfigReading {
 #if DEBUG
 @MainActor
 public protocol ConfigEditing: ConfigReading {
+    var schema: ConfigSchema { get }
     var defaults: ConfigValues { get }
     var remote: ConfigValues { get }
     var overrides: ConfigValues { get }

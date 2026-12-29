@@ -12,6 +12,7 @@ struct ConfigList: View {
     }
 
     var body: some View {
+        let raw = config.defaults.merging(config.remote) { _, new in new }.merging(draft) { _, new in new }
         List {
             Section {
                 if let date = config.updatedAt {
@@ -29,12 +30,16 @@ struct ConfigList: View {
                         let remote = config.remote[key]
                         let value = draft[key] ?? remote ?? initial
                         NavigationLink {
-                            ConfigEditor(key: key, initial: initial, remote: remote, override: $draft[key])
+                            ConfigEditor(key: key, initial: initial, remote: remote,
+                                         choices: config.schema.variations[key]?.sorted(), override: $draft[key])
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(key).font(.body.monospaced()).textSelection(.enabled)
                                 Text(value.displayValue.isEmpty ? "Пустая строка" : value.displayValue)
                                     .lineLimit(2).foregroundStyle(.secondary)
+                                if let parent = config.schema.blockingParent(of: key, in: raw) {
+                                    Text("Не действует, пока выключен \(parent)").font(.caption)
+                                }
                                 Text(draft[key] != nil ? "Локально" : (remote != nil ? "Получено" : "По умолчанию"))
                                     .font(.caption).foregroundStyle(.tint)
                             }
@@ -71,13 +76,16 @@ private struct ConfigEditor: View {
     let key: String
     let initial: RemoteConfigJSON
     let remote: RemoteConfigJSON?
+    let choices: [String]?
     @Binding var override: RemoteConfigJSON?
     @State private var text: String
 
-    init(key: String, initial: RemoteConfigJSON, remote: RemoteConfigJSON?, override: Binding<RemoteConfigJSON?>) {
+    init(key: String, initial: RemoteConfigJSON, remote: RemoteConfigJSON?,
+         choices: [String]?, override: Binding<RemoteConfigJSON?>) {
         self.key = key
         self.initial = initial
         self.remote = remote
+        self.choices = choices
         _override = override
         _text = State(initialValue: (override.wrappedValue ?? remote ?? initial).displayValue)
     }
@@ -101,7 +109,11 @@ private struct ConfigEditor: View {
                 if let remote { LabeledContent("Получено", value: remote.displayValue) }
             }
             Section {
-                if initial.kind == .bool {
+                if let choices {
+                    Picker("Вариант", selection: $text) {
+                        ForEach(choices, id: \.self) { Text($0).tag($0) }
+                    }
+                } else if initial.kind == .bool {
                     Toggle("Включено", isOn: Binding(get: { text == "true" }, set: { text = String($0) }))
                         .accessibilityIdentifier("flags.toggle")
                 } else {
