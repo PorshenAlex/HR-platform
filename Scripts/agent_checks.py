@@ -32,6 +32,8 @@ def load_manifest(path):
 
 def check_direction(package, target, other, dependency):
     edge = f"{target} → {dependency}"
+    require(not dependency.endswith("TestKit") or target.endswith("TestKit"),
+            f"Тестовый продукт в рабочем таргете: {edge}")
     if package != "PulsePackage":
         require(other != "PulsePackage", f"Platform зависит от приложения: {edge}")
     if target.endswith("API"):

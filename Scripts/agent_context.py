@@ -69,6 +69,8 @@ def owner(path):
         return "UI"
     if parts[0] in ("Pulse.xcodeproj", "Config", "Makefile"):
         return "Build"
+    if path == "Scripts/agent_ui.py":
+        return "UI"
     if path == "Scripts/diagnostics.py":
         return "Diagnostics"
     if (parts[0] in ("Scripts", "AGENTS.md", "CLAUDE.md", ".gitignore") or path.startswith("Docs/Agent")

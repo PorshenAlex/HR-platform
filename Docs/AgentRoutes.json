@@ -238,15 +238,17 @@
   },
   "UI": {
     "title": "Сквозные UI-тесты, идентификаторы и изоляция",
-    "aliases": ["uitests", "xcuitest", "a11y", "доступность"],
-    "flow": "testApp генерирует PULSE_UI_TEST_ID для изоляции UserDefaults и временного журнала. Для проверки перезапуска сохраняй тот же экземпляр XCUIApplication. Ищи элементы по accessibilityIdentifier. Проверь хотя бы iPhone и iPad при изменении раскладки.",
+    "aliases": ["uitests", "xcuitest", "a11y", "доступность", "scenarios", "сценарии", "screenshots", "скриншоты"],
+    "flow": "Scripts/agent.py ui --list находит сценарии в PulseUITests. Запусти ui с именами методов, затем используй --reuse и читай summary.json. testApp изолирует настройки по PULSE_UI_TEST_ID. Для перезапуска сохраняй XCUIApplication. Добавляй attachScreenshot и проверяй iPhone и iPad.",
     "read": [
       "PulseUITests/PulseUITests.swift#func testApp",
       "PulsePackage/Sources/PulseImpl/AppComposition.swift#PULSE_UI_TEST_ID",
       "PulseUITests/PulseUITests.swift#func testStorageMenu",
-      "PulseUITests/PulseUITests.swift#func testAboutNavigation"
+      "PulseUITests/PulseUITests.swift#func testAboutNavigation",
+      "Scripts/agent_ui.py#def run_ui"
     ],
-    "tests": ["PulseUITests"]
+    "tests": ["PulseUITests"],
+    "guide": "Docs/Agents.md#Повторный запуск UI-сценариев"
   },
   "Build": {
     "title": "Xcode-проект, подключение пакетов и схема",
@@ -275,8 +277,17 @@
   "Harness": {
     "title": "Маршруты агентов и проверки архитектуры",
     "aliases": ["agent", "agents", "агенты", "контекст"],
-    "flow": "AGENTS.md задаёт порядок работы. context предупреждает о расхождении выбранных тем с кодом. review сверяет все темы с Docs/AgentState.json. Обнови маршруты или руководства, запиши сверку имён через review и выполни make agent-check. В CI карта проверяется без Xcode.",
-    "read": ["AGENTS.md", "Docs/Agents.md#Сверка после изменений", "Scripts/agent.py", "Scripts/agent_context.py", "Scripts/agent_review.py", "Scripts/agent_checks.py", "Scripts/test_agent.py", ".github/workflows/agent-harness.yml"],
+    "flow": "context выбирает маршрут, test запускает тесты, ui повторяет визуальные сценарии. review сверяет исходники и руководства с Docs/AgentState.json. Обнови описания, выполни review по именам и make agent-check. Рабочие таргеты не должны зависеть от TestKit. В CI работает agent-audit.",
+    "read": [
+      "AGENTS.md",
+      "Docs/Agents.md#Сверка после изменений",
+      "Scripts/agent.py",
+      "Scripts/agent_context.py",
+      "Scripts/agent_review.py",
+      "Scripts/agent_checks.py",
+      "Scripts/test_agent.py",
+      ".github/workflows/agent-harness.yml"
+    ],
     "tests": []
   }
 }

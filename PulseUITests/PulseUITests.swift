@@ -107,6 +107,7 @@ final class PulseUITests: XCTestCase {
         app.launch()
         signIn(app)
         XCTAssertTrue(app.staticTexts["demo.message"].waitForExistence(timeout: 4))
+        attachScreenshot(app, name: "FlagOverride")
         openMenu(app)
         app.buttons["debug.flags"].tap()
         app.buttons["flags.reset"].tap()
@@ -175,6 +176,7 @@ final class PulseUITests: XCTestCase {
         signIn(app)
         openMenu(app)
         app.buttons["debug.resetSession"].tap()
+        attachScreenshot(app, name: "ResetSession")
         app.alerts.buttons["Сбросить"].tap()
         XCTAssertTrue(app.buttons["login.demo"].waitForExistence(timeout: 5))
     }
@@ -207,6 +209,7 @@ final class PulseUITests: XCTestCase {
         let error = app.staticTexts["login.error"]
         XCTAssertTrue(error.waitForExistence(timeout: 5))
         XCTAssertTrue(error.label.contains("подключение"))
+        attachScreenshot(app, name: "Offline")
         XCTAssertFalse(app.staticTexts["session.mode"].exists)
         openMenu(app)
         selectScenario("Успех", in: app)
@@ -222,6 +225,7 @@ final class PulseUITests: XCTestCase {
         if !record.isHittable { app.swipeUp() }
         tapSwitch(record)
         XCTAssertEqual(record.value as? String, "1")
+        attachScreenshot(app, name: "RecordingEnabled")
         app.buttons["debug.apply"].tap()
         signIn(app)
         openMenu(app)
@@ -240,6 +244,7 @@ final class PulseUITests: XCTestCase {
         let error = app.staticTexts["login.error"]
         XCTAssertTrue(error.waitForExistence(timeout: 5))
         XCTAssertTrue(error.label.contains("нет доступа"))
+        attachScreenshot(app, name: "Denied")
         XCTAssertTrue(app.buttons["login.demo"].exists)
         XCTAssertFalse(app.staticTexts["session.mode"].exists)
     }

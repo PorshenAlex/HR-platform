@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import agent
+import agent_ui as ui
 import agent_context as routes
 import agent_checks as checks
 import agent_review as review
@@ -19,6 +20,54 @@ def rendered(*topics):
     with contextlib.redirect_stdout(stream):
         routes.context(routes.select(topics))
     return stream.getvalue()
+
+
+class UIScenarioTests(unittest.TestCase):
+    def test_discovery_filters_and_screenshots(self):
+        names = ui.scenarios()
+        self.assertEqual(ui.select_scenarios(["all"], names), names)
+        self.assertEqual(ui.select_scenarios([names[0]] * 2, names), names[:1])
+        for invalid in [[], ["testUnknown"], ["all", names[0]]]:
+            self.assertRaises(ValueError, ui.select_scenarios, invalid, names)
+        source = ui.SOURCE.read_text()
+        for name in names:
+            method = source.split("    func " + name + "()", 1)[1].split("\n    }", 1)[0]
+            self.assertIn("attachScreenshot(", method, name)
+
+    def test_stale_build_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            app = root / "App"
+            app.mkdir()
+            product = root / "Pulse_test.xctestrun"
+            state = root / "build.json"
+            product.write_bytes(b"build")
+            one = ui.fingerprint("phone", "xcode", root)
+            state.write_text(json.dumps(ui.stamp(product, one)))
+            ui.validate(product, one, state)
+            self.assertNotEqual(one, ui.fingerprint("pad", "xcode", root))
+            self.assertNotEqual(one, ui.fingerprint("phone", "different", root))
+            (app / "screen.swift").write_text("struct Screen {}")
+            two = ui.fingerprint("phone", "xcode", root)
+            self.assertRaises(ValueError, ui.validate, product, two, state)
+            product.write_bytes(b"changed")
+            self.assertRaises(ValueError, ui.validate, product, one, state)
+
+    def test_ui_reports_only_selected_local_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / "shots"
+            folder.mkdir()
+            (folder / "ok.png").write_bytes(b"mock")
+            attachments = [{"exportedFileName": item} for item in ("ok.png", "out.log", "no.png", "../x.png")]
+            (folder / "manifest.json").write_text(json.dumps([
+                {"testIdentifier": "PulseUITests/testA()", "attachments": attachments},
+                {"testIdentifier": "PulseUITests/testB()", "attachments": attachments}
+            ]))
+            self.assertEqual(ui.screenshots(folder, ["testA"]), {"testA": ["shots/ok.png"]})
+
+    def test_testkit_is_for_tests_only(self):
+        self.assertRaises(ValueError, checks.check_direction, "PulsePackage", "PulseImpl",
+                          "NetworkKit", "NetworkKitTestKit")
 
 
 class NavigationTests(unittest.TestCase):

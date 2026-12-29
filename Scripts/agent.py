@@ -95,6 +95,13 @@ def run_tests(filters, device):
     return 0 if summary["passedTests"] and not summary["failedTests"] else 1
 
 
+def simulator(device):
+    if device or os.getenv("PHONE"):
+        return device or os.getenv("PHONE")
+    devices = json.loads(output("xcrun", "simctl", "list", "devices", "available", "-j"))
+    return destination(devices["devices"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -113,7 +120,20 @@ def main():
     test.add_argument("--affected", action="store_true", help="Включить потребителей по графу SwiftPM")
     test.add_argument("--dry-run", action="store_true", help="Показать выбор тестов без запуска")
     test.add_argument("--destination", help="Симулятор в формате xcodebuild")
+    ui = commands.add_parser("ui", help="UI-сценарии и скриншоты")
+    ui.add_argument("names", nargs="*", metavar="SCENARIO")
+    ui.add_argument("--list", action="store_true", help="Показать сценарии без Xcode")
+    ui.add_argument("--destination", help="Симулятор в формате xcodebuild")
+    ui.add_argument("--reuse", action="store_true", help="Проверить и повторно использовать сборку ui")
     args = parser.parse_args()
+    if args.command == "ui":
+        from agent_ui import run_ui, scenarios, select_scenarios
+        available = scenarios()
+        if args.list:
+            print(*available, sep="\n")
+            return 0
+        names = select_scenarios(args.names, available)
+        return run_ui(names, simulator(args.destination), args.reuse, verify_results)
     if args.command == "list":
         for name, route in ROUTES.items():
             print(f"{name:14} {route['title']}")
@@ -137,11 +157,7 @@ def main():
         filters = test_plan(selected, dependencies() if args.affected else None)
         print("Pulse · " + ", ".join(filters), flush=True)
         if not args.dry_run:
-            device = args.destination or os.getenv("PHONE")
-            if not device:
-                devices = json.loads(output("xcrun", "simctl", "list", "devices", "available", "-j"))
-                device = destination(devices["devices"])
-            return run_tests(filters, device)
+            return run_tests(filters, simulator(args.destination))
 
 
 if __name__ == "__main__":
