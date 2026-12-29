@@ -12,5 +12,6 @@
       <FileRef location="group:FoundationKit"/>
       <FileRef location="group:NetworkKit"/>
       <FileRef location="group:AppUpdate"/>
+      <FileRef location="group:Files"/>
    </Group>
 </Workspace>

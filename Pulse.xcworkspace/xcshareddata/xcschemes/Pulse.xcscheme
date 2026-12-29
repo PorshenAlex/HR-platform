@@ -13,6 +13,9 @@
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="PulsePackageTests" BuildableName="PulsePackageTests.xctest" BlueprintName="PulsePackageTests" ReferencedContainer="container:PulsePackage"/>
          </TestableReference>
          <TestableReference skipped="NO" parallelizable="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="FilesTests" BuildableName="FilesTests.xctest" BlueprintName="FilesTests" ReferencedContainer="container:Packages/Platform/Files"/>
+         </TestableReference>
+         <TestableReference skipped="NO" parallelizable="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AppUpdateTests" BuildableName="AppUpdateTests.xctest" BlueprintName="AppUpdateTests" ReferencedContainer="container:Packages/Platform/AppUpdate"/>
          </TestableReference>
          <TestableReference skipped="NO" parallelizable="NO">
