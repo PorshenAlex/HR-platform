@@ -5,6 +5,7 @@ import DesignSystemImpl
 import DevSupportAPI
 import DiagnosticsAPI
 import RemoteConfigAPI
+import StorageUsageAPI
 import SwiftUI
 import UIKit
 
@@ -26,13 +27,16 @@ public struct DebugMenuPresenter: ViewModifier {
     private let configuration: any DebugConfiguring
     private let journal: any LoginJournal
     private let config: (any ConfigEditing)?
+    private let usage: (any StorageReporting)?
     @State private var presented = false
 
     public init(
         authorization: any Authorizing, configuration: any DebugConfiguring,
-        journal: any LoginJournal, config: (any ConfigEditing)? = nil
+        journal: any LoginJournal, config: (any ConfigEditing)? = nil,
+        usage: (any StorageReporting)? = nil
     ) {
         self.config = config
+        self.usage = usage
         self.authorization = authorization
         self.configuration = configuration
         self.journal = journal
@@ -51,7 +55,8 @@ public struct DebugMenuPresenter: ViewModifier {
                 presented = true
             }
             .sheet(isPresented: $presented) {
-                DebugMenu(authorization: authorization, configuration: configuration, journal: journal, config: config)
+                DebugMenu(authorization: authorization, configuration: configuration, journal: journal,
+                          config: config, usage: usage)
             }
             .preferredColorScheme(configuration.settings.appearance.colorScheme)
     }
@@ -74,6 +79,7 @@ private struct DebugMenu: View {
     private let configuration: any DebugConfiguring
     private let journal: any LoginJournal
     private let config: (any ConfigEditing)?
+    private let usage: (any StorageReporting)?
     @State private var overrides: ConfigValues
     @State private var draft: DebugSettings
     @State private var logEnabled: Bool
@@ -86,9 +92,11 @@ private struct DebugMenu: View {
 
     init(
         authorization: any Authorizing, configuration: any DebugConfiguring,
-        journal: any LoginJournal, config: (any ConfigEditing)? = nil
+        journal: any LoginJournal, config: (any ConfigEditing)? = nil,
+        usage: (any StorageReporting)? = nil
     ) {
         self.config = config
+        self.usage = usage
         self.authorization = authorization
         self.configuration = configuration
         self.journal = journal
@@ -116,6 +124,10 @@ private struct DebugMenu: View {
                     }
                 }
                 diagnostics
+                if let usage {
+                    NavigationLink("Хранилище") { DebugStorage(report: usage) }
+                        .accessibilityIdentifier("debug.storage")
+                }
                 Section {
                     Button("Восстановить настройки", role: .destructive) { confirmation = .defaults }
                         .accessibilityIdentifier("debug.defaults")

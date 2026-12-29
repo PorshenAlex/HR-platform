@@ -37,6 +37,7 @@
 		D7E8BA5FB1235BDB90ECA1F6 /* MetricsKit */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MetricsKit; sourceTree = "<group>"; };
 		D8891741D9A09E49C5F95A7A /* Pulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCBA39E4E3EF5E89BA5D193D /* RemoteConfig */ = {isa = PBXFileReference; lastKnownFileType = folder; path = RemoteConfig; sourceTree = "<group>"; };
+		10293F53E404407AA00DF321 /* StorageUsage */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StorageUsage; sourceTree = "<group>"; };
 		F8432CCDC48F5A02977519E0 /* Observation */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Observation; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -86,6 +87,7 @@
 				214FE3098CEE57AE91886C0C /* NetworkKit */,
 				F8432CCDC48F5A02977519E0 /* Observation */,
 				DCBA39E4E3EF5E89BA5D193D /* RemoteConfig */,
+				10293F53E404407AA00DF321 /* StorageUsage */,
 				9A1F2806538B573CBE122D2C /* StorageKit */,
 			);
 			name = Platform;

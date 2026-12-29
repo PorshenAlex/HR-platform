@@ -15,6 +15,8 @@ let package = Package(
         .package(path: "../Packages/Platform/MetricsKit"),
         .package(path: "../Packages/Platform/Observation"),
         .package(path: "../Packages/Platform/RemoteConfig"),
+        .package(path: "../Packages/Platform/StorageUsage"),
+        .package(path: "../Packages/Platform/Files"),
         .package(path: "../Packages/Platform/StorageKit")
     ],
     targets: [
@@ -36,6 +38,9 @@ let package = Package(
                 .product(name: "ObservationImpl", package: "Observation"),
                 .product(name: "RemoteConfigAPI", package: "RemoteConfig"),
                 .product(name: "RemoteConfigImpl", package: "RemoteConfig"),
+                .product(name: "StorageUsageAPI", package: "StorageUsage"),
+                .product(name: "StorageUsageImpl", package: "StorageUsage"),
+                .product(name: "FilesImpl", package: "Files"),
                 .product(name: "StorageKitAPI", package: "StorageKit"),
                 .product(name: "StorageKitImpl", package: "StorageKit")
             ]

@@ -7,7 +7,8 @@
       "App/PulseApp.swift#class SceneDelegate",
       "PulsePackage/Sources/PulseImpl/AppComposition.swift#func makePlatform",
       "PulsePackage/Sources/PulseImpl/Platform.swift#func willEnterForeground",
-      "PulsePackage/Sources/PulseImpl/RootView.swift#private var content"
+      "PulsePackage/Sources/PulseImpl/RootView.swift#private var content",
+      "PulsePackage/Sources/PulseImpl/AppComposition.swift#static let cacheUsage"
     ]
   },
   "Authorization": {
@@ -62,7 +63,7 @@
   "Flags": {
     "title": "Локальные feature flags и редактор JSON",
     "aliases": ["ff", "featureflags", "overrides", "флаги", "флаг", "подмены", "ConfigInput"],
-    "flow": "В Debug меню хранит черновик до «Готово». ConfigInput проверяет тип, ConfigSchema ограничивает варианты и объясняет блокировку предком. ConfigEditing.apply сохраняет подмены для scope. Отмена отбрасывает черновик.",
+    "flow": "В Debug меню хранит черновик до «Готово». ConfigInput проверяет тип, ConfigSchema ограничивает варианты и объясняет блокировку предком. ConfigEditing.apply сохраняет подмены для scope. Очистка кеша Files на флаги не влияет.",
     "read": [
       "PulsePackage/Sources/PulseImpl/AppComposition.swift#let config = RemoteConfig",
       "Packages/Platform/DevSupport/Sources/DevSupportImpl/ConfigList.swift#enum ConfigInput",
@@ -81,7 +82,8 @@
       "Sources/DevSupportAPI/DebugSettings.swift",
       "Sources/DevSupportImpl/DebugMenu.swift#struct DebugMenuPresenter",
       "Sources/DevSupportImpl/DebugConfiguration.swift#func apply",
-      "Sources/DevSupportImpl/ConfigList.swift#struct ConfigEditor"
+      "Sources/DevSupportImpl/ConfigList.swift#struct ConfigEditor",
+      "Sources/DevSupportImpl/DebugStorage.swift"
     ]
   },
   "Diagnostics": {
@@ -180,13 +182,35 @@
     "tests": ["NetworkKitTests", "FoundationKitTests", "RemoteConfigTests", "AppUpdateTests", "MetricsKitTests", "FilesTests"],
     "guide": "README.md#Тестовые реализации"
   },
+  "StorageUsage": {
+    "title": "Размеры кешей и адресное удаление",
+    "aliases": ["usage", "очистка", "размеры"],
+    "flow": "StorageUsageService опрашивает зарегистрированные StorageContributor. clear допустим только при наличии обработчика. В Debug приложение регистрирует изолированный кеш Files, DevSupport подтверждает очистку.",
+    "read": [
+      "Sources/StorageUsageAPI/StorageUsage.swift",
+      "Sources/StorageUsageImpl/StorageUsageService.swift",
+      "Packages/Platform/DevSupport/Sources/DevSupportImpl/DebugStorage.swift"
+    ]
+  },
+  "CacheMenu": {
+    "title": "Проверка меню хранилища",
+    "aliases": ["debug.storage"],
+    "flow": "AppComposition регистрирует кеш Files. DebugMenu открывает DebugStorage, который запрашивает подтверждение перед очисткой и обновляет размеры.",
+    "read": [
+      "PulsePackage/Sources/PulseImpl/AppComposition.swift#static let cacheUsage",
+      "Packages/Platform/DevSupport/Sources/DevSupportImpl/DebugStorage.swift"
+    ],
+    "tests": ["StorageUsageTests", "DevSupportTests", "PulsePackageTests", "PulseUITests/PulseUITests/testStorageMenu"],
+    "guide": "Packages/Platform/DevSupport/README.md#Хранилище"
+  },
   "UI": {
     "title": "Сквозные UI-тесты, идентификаторы и изоляция",
     "aliases": ["uitests", "xcuitest", "a11y", "доступность"],
     "flow": "testApp генерирует PULSE_UI_TEST_ID для изоляции UserDefaults и временного журнала. Для проверки перезапуска сохраняй тот же экземпляр XCUIApplication. Ищи элементы по accessibilityIdentifier. Проверь хотя бы iPhone и iPad при изменении раскладки.",
     "read": [
       "PulseUITests/PulseUITests.swift#func testApp",
-      "PulsePackage/Sources/PulseImpl/AppComposition.swift#PULSE_UI_TEST_ID"
+      "PulsePackage/Sources/PulseImpl/AppComposition.swift#PULSE_UI_TEST_ID",
+      "PulseUITests/PulseUITests.swift#func testStorageMenu"
     ],
     "tests": ["PulseUITests"]
   },
@@ -200,15 +224,19 @@
       "Config/Info.plist",
       "Pulse.xcodeproj/project.pbxproj#packageReferences =",
       "Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme#<Testables>",
-      "PulsePackage/Package.swift"
+      "PulsePackage/Package.swift",
+      "Packages/Platform/StorageUsage/Package.swift"
     ],
     "tests": []
   },
   "Product": {
     "title": "Планы MVP, экраны и границы демо",
     "aliases": ["mvp", "roadmap", "планы", "экраны"],
-    "flow": "Docs/MVP.md описывает планы. Текущее поведение сверяй с RootView и AppComposition. В репозитории доступны локальный вход и демосессия. Подключение корпоративных сервисов требует отдельной постановки.",
-    "read": ["Docs/MVP.md#Контракты трёх экранов", "PulsePackage/Sources/PulseImpl/RootView.swift"],
+    "flow": "Docs/MVP.md описывает планы. Текущее поведение сверяй с RootView и AppComposition. Доступны офлайн-вход, демосессия и в Debug просмотр размера кеша. Подключение корпоративных сервисов требует отдельной постановки.",
+    "read": [
+      "Docs/MVP.md#Контракты трёх экранов",
+      "PulsePackage/Sources/PulseImpl/RootView.swift"
+    ],
     "tests": []
   },
   "Harness": {

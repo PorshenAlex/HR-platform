@@ -24,6 +24,7 @@
 | --- | --- | --- |
 | [Platform_Authorization](Packages/Platform/Authorization/Package.swift) | `AuthorizationAPI` — сессия, состояния и протоколы входа | `AuthorizationImpl` — координатор. Экран `AuthorizationUI` и провайдер `DemoAuthorization` подключаются отдельно |
 | [Platform_DesignSystem](Packages/Platform/DesignSystem/Package.swift) | `DesignSystemAPI` — тема, токены и модели компонентов | `DesignSystemImpl` — компоненты SwiftUI и отрисовка графиков |
+| [Platform_StorageUsage](Packages/Platform/StorageUsage/README.md) | `StorageUsageAPI` — источники и размеры кешей | `StorageUsageImpl` — сводка и адресная очистка |
 | [Platform_StorageKit](Packages/Platform/StorageKit/README.md) | `StorageKitAPI` — флаги, типизированные ключи, секреты | `StorageKitImpl` — UserDefaults и Keychain по областям |
 | [Platform_Diagnostics](Packages/Platform/Diagnostics/README.md) | `DiagnosticsAPI` — протокол журнала и формат записи | `DiagnosticsImpl` — OSLog и ограниченный по размеру файл JSONL |
 | [Platform_DevSupport](Packages/Platform/DevSupport/README.md) | `DevSupportAPI` — настройки и протокол управления ими | `DevSupportImpl` — меню, просмотр журнала и каталог компонентов в Debug |
@@ -35,7 +36,7 @@
 | [Platform_MetricsKit](Packages/Platform/MetricsKit/README.md) | `MetricsKitAPI` — событие, очередь и приёмник | `MetricsKitImpl` — накопление, разбиение на пакеты и повторы |
 | [Platform_Observation](Packages/Platform/Observation/README.md) | `ObservationAPI` — правила ротации и интерфейс экспорта | `ObservationImpl` — локальная упаковка JSONL в ZIP |
 
-Пакеты `NetworkKit`, `AppUpdate` и `Files` подключены только для тестирования. Рабочие экраны пока не требуют сетевого транспорта, проверки версий или загрузки фотографий. Демо использует локальный журнал с MetricsKit и Observation. Для отладки подключён отдельный набор ключей RemoteConfig.
+Пакеты `NetworkKit` и `AppUpdate` подключены только для тестирования. В Debug раздел «Хранилище» показывает размер дискового кеша Files и позволяет очистить его. Рабочие экраны пока не требуют сетевого транспорта, проверки версий или загрузки фотографий. Демо использует локальный журнал с MetricsKit и Observation. Для отладки подключён отдельный набор ключей RemoteConfig.
 
 Префикс `Platform_` задаётся в имени пакета. В зависимостях SwiftPM для локального пакета указывайте имя каталога, например `.product(name: "StorageKitAPI", package: "StorageKit")`. Подключайте реализации в [AppComposition](PulsePackage/Sources/PulseImpl/AppComposition.swift), а в сервисах используйте протоколы из API. UI-таргеты могут напрямую использовать компоненты `DesignSystemImpl`.
 

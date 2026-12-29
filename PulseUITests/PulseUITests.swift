@@ -48,6 +48,24 @@ final class PulseUITests: XCTestCase {
         XCTAssertTrue(app.buttons["debug.apply"].waitForExistence(timeout: 4))
     }
 
+    func testStorageMenu() {
+        let app = testApp()
+        app.launch()
+        openMenu(app)
+        let button = app.buttons["debug.storage"]
+        if !button.isHittable { app.swipeUp() }
+        button.tap()
+        let clear = app.buttons["storage.clear.images"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        attachScreenshot(app, name: "Storage")
+        clear.tap()
+        let confirmation = app.alerts.buttons["Очистить"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 4))
+        confirmation.tap()
+        XCTAssertTrue(app.buttons["storage.refresh"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.staticTexts["Не удалось очистить кеш"].exists)
+    }
+
     private func selectScenario(_ scenario: String, in app: XCUIApplication) {
         app.buttons["debug.scenario"].tap()
         app.buttons[scenario].tap()

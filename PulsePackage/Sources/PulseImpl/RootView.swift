@@ -16,7 +16,7 @@ struct RootView: View {
         #if DEBUG
         content.modifier(DebugMenuPresenter(
             authorization: platform.authorization, configuration: platform.debug, journal: platform.journal,
-            config: platform.config
+            config: platform.config, usage: platform.usage
         ))
         #else
         content

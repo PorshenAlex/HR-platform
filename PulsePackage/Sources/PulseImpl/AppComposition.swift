@@ -12,6 +12,9 @@ import DevSupportAPI
 import DevSupportImpl
 import ObservationImpl
 import RemoteConfigImpl
+import FilesImpl
+import StorageUsageAPI
+import StorageUsageImpl
 #endif
 
 @MainActor
@@ -44,11 +47,23 @@ public enum AppComposition {
             ],
             scope: "demo", storage: preferences
         )
-        return Platform(authorization: authorization, debug: debug, journal: journal, config: config)
+        return Platform(authorization: authorization, debug: debug, journal: journal, config: config,
+                        usage: cacheUsage)
         #else
         return Platform(authorization: DemoAuthorization.make(reporting: reporting))
         #endif
     }
+
+    #if DEBUG
+    private static let cacheUsage: StorageUsageService = {
+        let testID = ProcessInfo.processInfo.environment["PULSE_UI_TEST_ID"].flatMap(UUID.init(uuidString:))
+        let disk = ImageDiskCache(scope: testID?.uuidString ?? "demo")
+        return StorageUsageService([
+            StorageContributor(id: "images", title: "Изображения",
+                               measure: { try await disk.usage() }, clear: { try await disk.clear() })
+        ])
+    }()
+    #endif
 
     private static func storage() -> (any PreferencesStoring, any LoginJournal) {
         #if DEBUG
