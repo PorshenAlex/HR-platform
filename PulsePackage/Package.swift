@@ -13,6 +13,7 @@ let package = Package(
         .package(path: "../Packages/Platform/DevSupport"),
         .package(path: "../Packages/Platform/Diagnostics"),
         .package(path: "../Packages/Platform/MetricsKit"),
+        .package(path: "../Packages/Platform/Observation"),
         .package(path: "../Packages/Platform/RemoteConfig"),
         .package(path: "../Packages/Platform/StorageKit")
     ],
@@ -32,6 +33,7 @@ let package = Package(
                 .product(name: "DiagnosticsAPI", package: "Diagnostics"),
                 .product(name: "DiagnosticsImpl", package: "Diagnostics"),
                 .product(name: "MetricsKitImpl", package: "MetricsKit"),
+                .product(name: "ObservationImpl", package: "Observation"),
                 .product(name: "RemoteConfigAPI", package: "RemoteConfig"),
                 .product(name: "RemoteConfigImpl", package: "RemoteConfig"),
                 .product(name: "StorageKitAPI", package: "StorageKit"),

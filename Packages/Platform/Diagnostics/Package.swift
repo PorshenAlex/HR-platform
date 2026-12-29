@@ -11,6 +11,7 @@ let package = Package(
     dependencies: [
         .package(path: "../Authorization"),
         .package(path: "../MetricsKit"),
+        .package(path: "../Observation"),
         .package(path: "../StorageKit")
     ],
     targets: [
@@ -21,11 +22,13 @@ let package = Package(
                 "DiagnosticsAPI",
                 .product(name: "AuthorizationAPI", package: "Authorization"),
                 .product(name: "MetricsKitAPI", package: "MetricsKit"),
+                .product(name: "ObservationAPI", package: "Observation"),
                 .product(name: "StorageKitAPI", package: "StorageKit")
             ]
         ),
         .testTarget(name: "DiagnosticsTests", dependencies: [
             "DiagnosticsAPI", "DiagnosticsImpl",
+            .product(name: "ObservationAPI", package: "Observation"),
             .product(name: "MetricsKitAPI", package: "MetricsKit")
         ])
     ]

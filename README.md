@@ -18,15 +18,24 @@
 
 - В [App](App) находятся делегаты UIKit, иконки и манифест конфиденциальности. Приложение подключает один продукт [PulsePackage](PulsePackage/Package.swift).
 - [PulseAPI](PulsePackage/Sources/PulseAPI/PulseScene.swift) задаёт контракт сцены. [PulseImpl](PulsePackage/Sources/PulseImpl) собирает зависимости, создаёт окно и корневой экран, передаёт входящие URL и управляет временем жизни сессии.
-- В [Packages/Platform](Packages/Platform) у каждого пакета есть свой `Package.swift`, каталог `Sources` с отдельными таргетами API и Impl и каталог `Tests`.
+- В [Packages/Platform](Packages/Platform) у каждого пакета есть свой `Package.swift`, каталог `Sources` и каталог `Tests`. У сервисов API и реализация разделены по таргетам. Базовые типы и функции FoundationKit доступны из одного API-таргета.
 
 | Пакет | API | Реализация |
 | --- | --- | --- |
 | [Platform_Authorization](Packages/Platform/Authorization/Package.swift) | `AuthorizationAPI` — сессия, состояния и протоколы входа | `AuthorizationImpl` — координатор. Экран `AuthorizationUI` и провайдер `DemoAuthorization` подключаются отдельно |
 | [Platform_DesignSystem](Packages/Platform/DesignSystem/Package.swift) | `DesignSystemAPI` — тема, токены и модели компонентов | `DesignSystemImpl` — компоненты SwiftUI и отрисовка графиков |
 | [Platform_StorageKit](Packages/Platform/StorageKit/Package.swift) | `StorageKitAPI` — флаги и протокол хранилища настроек | `StorageKitImpl` — хранение в UserDefaults |
-| [Platform_Diagnostics](Packages/Platform/Diagnostics/Package.swift) | `DiagnosticsAPI` — протокол журнала и формат записи | `DiagnosticsImpl` — OSLog и ограниченный по размеру файл JSONL |
-| [Platform_DevSupport](Packages/Platform/DevSupport/Package.swift) | `DevSupportAPI` — настройки и протокол управления ими | `DevSupportImpl` — меню, просмотр журнала и каталог компонентов в Debug |
+| [Platform_Diagnostics](Packages/Platform/Diagnostics/README.md) | `DiagnosticsAPI` — протокол журнала и формат записи | `DiagnosticsImpl` — OSLog и ограниченный по размеру файл JSONL |
+| [Platform_DevSupport](Packages/Platform/DevSupport/README.md) | `DevSupportAPI` — настройки и протокол управления ими | `DevSupportImpl` — меню, просмотр журнала и каталог компонентов в Debug |
+| [Platform_RemoteConfig](Packages/Platform/RemoteConfig/README.md) | `RemoteConfigAPI` — снимки настроек и наблюдение за изменениями | `RemoteConfigImpl` — кеш, загрузчик, подмены в Debug |
+| [Platform_FoundationKit](Packages/Platform/FoundationKit/README.md) | `FoundationKitAPI` — типизированные идентификаторы и политика повторов | Функция `withRetry` в том же модуле |
+| [Platform_NetworkKit](Packages/Platform/NetworkKit/README.md) | `NetworkKitAPI` — описания запросов и контракты клиентов | `NetworkKitImpl` — URLSession, адаптеры и повторы GET |
+| [Platform_AppUpdate](Packages/Platform/AppUpdate/README.md) | `AppUpdateAPI` — версии и правила обновления | `AppUpdateImpl` — чтение правил из конфигурации |
+| [Platform_Files](Packages/Platform/Files/README.md) | `FilesAPI` — запросы изображений и интерфейс загрузки | `FilesImpl` — миниатюры и ограниченный кеш в памяти |
+| [Platform_MetricsKit](Packages/Platform/MetricsKit/README.md) | `MetricsKitAPI` — событие, очередь и приёмник | `MetricsKitImpl` — накопление, разбиение на пакеты и повторы |
+| [Platform_Observation](Packages/Platform/Observation/README.md) | `ObservationAPI` — правила ротации и интерфейс экспорта | `ObservationImpl` — локальная упаковка JSONL в ZIP |
+
+Пакеты `NetworkKit`, `AppUpdate` и `Files` включены в workspace и схему тестирования. Рабочие экраны пока не требуют сетевого транспорта, проверки версий или загрузки фотографий. Демо использует локальный журнал с MetricsKit и Observation. Для отладки подключён отдельный набор ключей RemoteConfig.
 
 Префикс `Platform_` задаётся в имени пакета. В зависимостях SwiftPM для локального пакета указывайте имя каталога, например `.product(name: "StorageKitAPI", package: "StorageKit")`. Подключайте реализации в [AppComposition](PulsePackage/Sources/PulseImpl/AppComposition.swift), а в сервисах используйте протоколы из API. UI-таргеты могут напрямую использовать компоненты `DesignSystemImpl`.
 
@@ -61,7 +70,8 @@ let authorization = AuthorizationCoordinator(
 
 - **Результат входа** задаёт сценарий следующей попытки. Доступны успех, отказ, отсутствие сети и обязательное обновление. Для проверки повтора выберите ошибку, выполните вход, смените сценарий на «Успех» и нажмите «Попробовать снова». Аргумент запуска `-DemoDenied` принудительно выбирает отказ.
 - **Приложение** позволяет выбрать тему и интервал сброса сессии после перехода в фон. Без изменений сессия сбрасывается при возврате через 10 минут.
-- **Диагностика** позволяет включить запись, посмотреть и очистить журнал входа.
+- **Флаги функций** позволяют подменить Bool, строку, число, массив или объект JSON. Для проверки включите `demo.showMessage`, задайте `demo.message` и сохраните изменения. В демосессии появится сообщение. [Подробная инструкция](Packages/Platform/DevSupport/README.md).
+- **Диагностика** позволяет включить запись, посмотреть и очистить журнал входа. Кнопка **Сохранить ZIP** в непустом журнале открывает системный диалог сохранения.
 
 **Готово** сохраняет параметры на устройстве. **Отмена** и закрытие жестом отбрасывают изменения. Для возврата к исходным значениям нажмите **Восстановить настройки** и затем **Готово**. В Release меню и выбор сценариев исключены при компиляции.
 
@@ -73,7 +83,7 @@ make test
 make release-check
 ```
 
-`make test` запускает тесты Swift Testing из всех шести пакетов и [PulseUITests](PulseUITests) из Xcode-проекта на iPhone 15 Pro и iPad Pro 11″ (M4) с iOS 17.5. Для других симуляторов передайте `PHONE='platform=iOS Simulator,id=…'` и `PAD='platform=iOS Simulator,id=…'`. Тесты проверяют передачу URL, возврат из фона, смену пользователя, отмену проверки, вход, выход, ошибки, повторный вход, дизайн-систему, настройки и журнал. Для UI-тестов используются отдельные настройки и временные файлы.
+`make test` запускает тесты Swift Testing и XCTest из всех 13 пакетов и [PulseUITests](PulseUITests) из Xcode-проекта на iPhone 15 Pro и iPad Pro 11″ (M4) с iOS 17.5. Для других симуляторов передайте `PHONE='platform=iOS Simulator,id=…'` и `PAD='platform=iOS Simulator,id=…'`. Тесты проверяют передачу URL, возврат из фона, смену пользователя, отмену проверки, вход, выход, ошибки, повторный вход, дизайн-систему, настройки, флаги, повторы запросов, версионные правила, кеш изображений, очередь метрик и экспорт журнала. Для UI-тестов используются отдельные настройки и временные файлы.
 
 `make release-check` собирает Release для устройств без подписи. Результаты сборки и тестов находятся в `.build/DerivedData`. Каталог переопределяется параметром `DERIVED_DATA`.
 

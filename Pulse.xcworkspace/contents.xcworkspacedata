@@ -14,5 +14,6 @@
       <FileRef location="group:AppUpdate"/>
       <FileRef location="group:Files"/>
       <FileRef location="group:MetricsKit"/>
+      <FileRef location="group:Observation"/>
    </Group>
 </Workspace>

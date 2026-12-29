@@ -1,3 +1,5 @@
+import Foundation
+
 public struct LoginJournalEntry: Codable, Equatable, Sendable {
     public let event: String
     public let elapsedMs: Int64
@@ -15,5 +17,6 @@ public protocol LoginJournal: Actor {
     /// Returns the most recent events first.
     func read() throws -> [LoginJournalEntry]
     func clear() throws
+    func exportArchive() async throws -> Data
     #endif
 }

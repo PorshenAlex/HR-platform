@@ -2,10 +2,30 @@ import DiagnosticsAPI
 import DiagnosticsImpl
 import Foundation
 import MetricsKitAPI
+import ObservationAPI
 import Testing
 
 struct DiagnosticFileTests {
     #if DEBUG
+    @Test func exportUsesOnlyKnownEventsInChronologicalOrder() async throws {
+        struct Plain: LogArchiving {
+            func archive<Record: Encodable & Sendable>(_ records: [Record]) async throws -> Data {
+                try JSONEncoder().encode(records)
+            }
+        }
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = DiagnosticFile(directory: root, archiver: Plain())
+        try await file.append(.init(event: "start", elapsedMs: 0))
+        try await file.append(.init(event: "unexpected", elapsedMs: 1))
+        try await file.append(.init(event: "success", elapsedMs: -1))
+        try await file.append(.init(event: "success", elapsedMs: 20))
+        let data = try await file.exportArchive()
+        let events = try JSONDecoder().decode([LoginJournalEntry].self, from: data)
+        #expect(events.map(\.event) == ["start", "success"])
+    }
+
     @Test func deliveryValidatesEntireBatchBeforeWriting() async throws {
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)

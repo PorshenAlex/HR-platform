@@ -10,6 +10,7 @@ import StorageKitImpl
 #if DEBUG
 import DevSupportAPI
 import DevSupportImpl
+import ObservationImpl
 import RemoteConfigImpl
 #endif
 
@@ -57,9 +58,11 @@ public enum AppComposition {
            let defaults = UserDefaults(suiteName: "pulse.tests." + uuid.uuidString) {
             let directory = URL.temporaryDirectory.appending(path: uuid.uuidString)
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            return (Preferences(defaults: defaults), DiagnosticFile(directory: directory))
+            return (Preferences(defaults: defaults), DiagnosticFile(directory: directory, archiver: LogArchiver()))
         }
-        #endif
+        return (Preferences(), DiagnosticFile(archiver: LogArchiver()))
+        #else
         return (Preferences(), DiagnosticFile())
+        #endif
     }
 }
