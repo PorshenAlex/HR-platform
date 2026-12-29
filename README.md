@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | [Platform_Authorization](Packages/Platform/Authorization/Package.swift) | `AuthorizationAPI` — сессия, состояния и протоколы входа | `AuthorizationImpl` — координатор. Экран `AuthorizationUI` и провайдер `DemoAuthorization` подключаются отдельно |
 | [Platform_DesignSystem](Packages/Platform/DesignSystem/Package.swift) | `DesignSystemAPI` — тема, токены и модели компонентов | `DesignSystemImpl` — компоненты SwiftUI и отрисовка графиков |
-| [Platform_StorageKit](Packages/Platform/StorageKit/Package.swift) | `StorageKitAPI` — флаги и протокол хранилища настроек | `StorageKitImpl` — хранение в UserDefaults |
+| [Platform_StorageKit](Packages/Platform/StorageKit/README.md) | `StorageKitAPI` — флаги, типизированные ключи, секреты | `StorageKitImpl` — UserDefaults и Keychain по областям |
 | [Platform_Diagnostics](Packages/Platform/Diagnostics/README.md) | `DiagnosticsAPI` — протокол журнала и формат записи | `DiagnosticsImpl` — OSLog и ограниченный по размеру файл JSONL |
 | [Platform_DevSupport](Packages/Platform/DevSupport/README.md) | `DevSupportAPI` — настройки и протокол управления ими | `DevSupportImpl` — меню, просмотр журнала и каталог компонентов в Debug |
 | [Platform_RemoteConfig](Packages/Platform/RemoteConfig/README.md) | `RemoteConfigAPI` — снимки настроек и наблюдение за изменениями | `RemoteConfigImpl` — кеш, загрузчик, подмены в Debug |

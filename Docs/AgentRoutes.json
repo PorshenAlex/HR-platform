@@ -35,12 +35,15 @@
     "guide": "Docs/DesignSystem.md#Слои и токены"
   },
   "StorageKit": {
-    "title": "Настройки и UserDefaults",
-    "aliases": ["storage", "preferences", "defaults", "хранилище"],
-    "flow": "На MainActor Preferences хранит Feature как Bool и Codable как JSON Data. Отсутствующие и нечитаемые данные дают nil. Ключи и очистку определяет сервис-владелец. В тестах используй отдельный suite.",
+    "title": "Настройки, области данных и Keychain",
+    "aliases": ["storage", "preferences", "defaults", "хранилище", "keychain", "секреты"],
+    "flow": "На MainActor Preferences сохраняет прежние ключи. ScopedDefaults различает ошибки Codable и отсутствие. KeychainStorage хранит Data в отдельном сервисе для пары namespace и scope. При выходе очищай оба хранилища отдельно.",
     "read": [
       "Sources/StorageKitAPI/PreferencesStoring.swift",
-      "Sources/StorageKitImpl/Preferences.swift#struct Preferences"
+      "Sources/StorageKitImpl/Preferences.swift#struct Preferences",
+      "Sources/StorageKitAPI/ScopedStorage.swift",
+      "Sources/StorageKitImpl/ScopedDefaults.swift",
+      "Sources/StorageKitImpl/KeychainStorage.swift"
     ]
   },
   "RemoteConfig": {
