@@ -26,3 +26,24 @@ func example(deliver: @escaping MetricDelivery) async {
 ## Проверка
 
 Из корня репозитория запустите `make test` или выберите в схеме Pulse набор `MetricsKitTests`.
+
+## MetricsKitTestKit
+
+Подключите отдельный продукт `MetricsKitTestKit` к тестам. Принимает события в память, считает flush и прекращает приём после invalidate. Для имитации отказа передайте accepts со значением false.
+
+```swift
+import MetricsKitAPI
+import MetricsKitTestKit
+import Testing
+
+@MainActor @Test func testDouble() async throws {
+    let mock = RecordingMetrics()
+    let event = MetricEvent(name: "load", elapsedMs: 2)
+    await mock.record(event)
+    await mock.flush()
+    await mock.invalidate()
+    #expect(await mock.events == [event])
+    #expect(await mock.flushCount == 1)
+    #expect(await mock.record(event) == false)
+}
+```

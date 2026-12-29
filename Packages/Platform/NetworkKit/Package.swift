@@ -5,6 +5,7 @@ let package = Package(
     name: "Platform_NetworkKit",
     platforms: [.iOS(.v17)],
     products: [
+        .library(name: "NetworkKitTestKit", targets: ["NetworkKitTestKit"]),
         .library(name: "NetworkKitAPI", targets: ["NetworkKitAPI"]),
         .library(name: "NetworkKitImpl", targets: ["NetworkKitImpl"])
     ],
@@ -17,7 +18,9 @@ let package = Package(
             "NetworkKitAPI",
             .product(name: "FoundationKitAPI", package: "FoundationKit")
         ]),
-        .testTarget(name: "NetworkKitTests", dependencies: ["NetworkKitAPI", "NetworkKitImpl",
+        .target(name: "NetworkKitTestKit", dependencies: ["NetworkKitAPI"]),
+        .testTarget(name: "NetworkKitTests", dependencies: ["NetworkKitTestKit", "NetworkKitAPI",
+            .product(name: "FoundationKitTestKit", package: "FoundationKit"), "NetworkKitImpl",
             .product(name: "FoundationKitAPI", package: "FoundationKit")])
     ]
 )

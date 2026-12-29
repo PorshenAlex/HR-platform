@@ -1,7 +1,7 @@
 {
   "AppUpdate": {
-    "guide": "216e4f21155c4191efb7f606",
-    "source": "9b3900d9ce8ecdd4d2d99cb6"
+    "guide": "0819de70c72245015c8c1b71",
+    "source": "54bd30669d1ae4d84cb3fac1"
   },
   "Authorization": {
     "guide": "1025126bf70e56746e1176fd",
@@ -24,28 +24,28 @@
     "source": "67f0e792e683479b6a0498eb"
   },
   "Files": {
-    "guide": "ffaad513b4d93810a545d622",
-    "source": "0e2e10291470e0d27f1dfa4f"
+    "guide": "612923bd1293e29a4af7d0e9",
+    "source": "fdada0a45b606448b20e9219"
   },
   "Flags": {
     "guide": "a81a40536d9e4220a8514515",
     "source": "d04322e3a65d26df1fdbe7a9"
   },
   "FoundationKit": {
-    "guide": "88c2d82dfc60c4fa64d90fd2",
-    "source": "5418512a77d53514988c5658"
+    "guide": "a5dc0f4dd0e615ae5af099c7",
+    "source": "c831bac1fdc8d483f08cd630"
   },
   "Harness": {
     "guide": "1431a56239991405373253e4",
     "source": "097ec7a17d08ab4d7ea848c4"
   },
   "MetricsKit": {
-    "guide": "1ed12ebe694936b45133440a",
-    "source": "c84c777aff0c2df1cb4c9a84"
+    "guide": "beac6f883519cec869987691",
+    "source": "acfdce7d5cd9f149abd7481a"
   },
   "NetworkKit": {
-    "guide": "b273dc93f7ce8ad74746d479",
-    "source": "e6c3fceea7d54a1b19984863"
+    "guide": "10dbed5946e0c7e43d9437e1",
+    "source": "88796d01dcc5d26a2ea0639c"
   },
   "Observation": {
     "guide": "d92178788a8b3fe1bf26adfa",
@@ -60,12 +60,16 @@
     "source": "cb16ef49b10c1eaeffa3358e"
   },
   "RemoteConfig": {
-    "guide": "2563965deff72aeece0ba795",
-    "source": "5e60b6cb73d2c1872ebf1f1a"
+    "guide": "c030a76dd37d4a9f9576b299",
+    "source": "a48709e0ca8a875c1e3568da"
   },
   "StorageKit": {
     "guide": "ce493219f7e2214e1e1328ec",
     "source": "5f436967522241545a7defd1"
+  },
+  "TestKit": {
+    "guide": "d5557507336c7c52625cec97",
+    "source": "d7cfc5e0a06a6dcddff73b1d"
   },
   "UI": {
     "guide": "9b40679d29f136f37e0bb59c",

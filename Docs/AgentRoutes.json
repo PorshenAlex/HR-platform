@@ -45,13 +45,14 @@
   },
   "RemoteConfig": {
     "title": "Снимки конфигурации, типы, кеш и обновление",
-    "aliases": ["config", "remote", "конфиг"],
+    "aliases": ["config", "remote", "конфиг", "RemoteConfigTestKit"],
     "flow": "Приоритет в Debug от высокого к низкому — overrides → актуальный снимок → defaults. defaults задаёт ключи и корневые типы. refresh объединяет запросы, force заменяет загрузку. invalidate закрывает потоки. Редактор и демо-ключи см. в Flags.",
     "read": [
       "Sources/RemoteConfigAPI/RemoteConfig.swift#protocol ConfigReading",
       "Sources/RemoteConfigAPI/RemoteConfigJSON.swift",
       "Sources/RemoteConfigImpl/RemoteConfig.swift#func refresh",
-      "Sources/RemoteConfigImpl/RemoteConfig.swift#func publish"
+      "Sources/RemoteConfigImpl/RemoteConfig.swift#func publish",
+      "Sources/RemoteConfigTestKit/Mocks.swift"
     ]
   },
   "Flags": {
@@ -91,12 +92,13 @@
   },
   "MetricsKit": {
     "title": "Очередь метрик, приём и доставка пачек",
-    "aliases": ["metrics", "batch", "метрики"],
+    "aliases": ["metrics", "batch", "метрики", "MetricsKitTestKit"],
     "flow": "BufferedMetrics проверяет событие, ограничивает очередь и вызывает внедрённую доставку. В демо AppComposition задаёт batchSize 1 и локальную доставку из Diagnostics. При изменении повторов проверь ошибки, отмену и invalidate.",
     "read": [
       "Sources/MetricsKitAPI/MetricsService.swift",
       "Sources/MetricsKitImpl/BufferedMetrics.swift#func record",
-      "Sources/MetricsKitImpl/BufferedMetrics.swift#func drain"
+      "Sources/MetricsKitImpl/BufferedMetrics.swift#func drain",
+      "Sources/MetricsKitTestKit/Mocks.swift"
     ]
   },
   "Observation": {
@@ -112,43 +114,62 @@
   },
   "FoundationKit": {
     "title": "Типизированные ID, задержки и политика повторов",
-    "aliases": ["retry", "tagged", "повторы", "задержки"],
-    "flow": "Единственный API-таргет. Tagged различает идентификаторы на этапе компиляции. withRetry применяет RetryPolicy и внедрённый RetrySleeper. Тестируй бюджет попыток и отмену без реального ожидания. HTTP-правила принадлежат NetworkKit.",
+    "aliases": ["retry", "tagged", "повторы", "задержки", "FoundationKitTestKit"],
+    "flow": "Tagged различает идентификаторы. withRetry применяет RetryPolicy и внедрённый RetrySleeper. RecordingSleeper из FoundationKitTestKit сохраняет задержки без ожидания. HTTP-правила принадлежат NetworkKit.",
     "read": [
       "Sources/FoundationKitAPI/Tagged.swift",
       "Sources/FoundationKitAPI/WithRetry.swift#func withRetry",
-      "Sources/FoundationKitAPI/RetryPolicy.swift"
+      "Sources/FoundationKitAPI/RetryPolicy.swift",
+      "Sources/FoundationKitTestKit/Mocks.swift"
     ]
   },
   "NetworkKit": {
     "title": "HTTP, адаптеры, декодирование и повторы GET",
-    "aliases": ["network", "http", "сеть", "запросы"],
+    "aliases": ["network", "http", "сеть", "запросы", "NetworkKitTestKit"],
     "flow": "Endpoint → DefaultAPIClient → адаптеры по порядку → HTTPClient → декодер или NetworkError. RetryingAPIClient оборачивает только повторы GET. В тестах подставляй HTTPClient и RetrySleeper. Демо этот пакет не использует.",
     "read": [
       "Sources/NetworkKitAPI/APIClient.swift",
       "Sources/NetworkKitImpl/DefaultAPIClient.swift#DefaultAPIClient",
-      "Sources/NetworkKitImpl/RetryingAPIClient.swift"
+      "Sources/NetworkKitImpl/RetryingAPIClient.swift",
+      "Sources/NetworkKitTestKit/Mocks.swift"
     ]
   },
   "AppUpdate": {
     "title": "Сравнение версий и рекомендации обновления",
-    "aliases": ["update", "version", "обновление", "версия"],
+    "aliases": ["update", "version", "обновление", "версия", "AppUpdateTestKit"],
     "flow": "ConfigAppUpdateService читает объект через ConfigReading и пересчитывает решение AppUpdatePolicy. Проверка правил отделена от UI. Сценарий updateRequired при демовходе задаёт PulsePackage, этот сервис в демо не подключён.",
     "read": [
       "Sources/AppUpdateImpl/ConfigAppUpdateService.swift",
       "Sources/AppUpdateAPI/AppUpdateRequirement.swift#enum AppUpdatePolicy",
-      "Sources/AppUpdateAPI/AppVersion.swift"
+      "Sources/AppUpdateAPI/AppVersion.swift",
+      "Sources/AppUpdateTestKit/Mocks.swift"
     ]
   },
   "Files": {
     "title": "Загрузка, уменьшение и кеш изображений",
-    "aliases": ["image", "images", "thumbnail", "фото", "изображения"],
+    "aliases": ["image", "images", "thumbnail", "фото", "изображения", "FilesTestKit"],
     "flow": "Владелец сессии передаёт источник байтов. InMemoryImageCache объединяет загрузки по ключу с размером, ImageIO уменьшает изображение, декодированные данные ограничены по памяти. При выходе вызывай clear. В демо не подключён.",
     "read": [
       "Sources/FilesAPI/ImageLoading.swift",
       "Sources/FilesImpl/InMemoryImageCache.swift#func image(for",
-      "Sources/FilesImpl/ImageDownsampling.swift"
+      "Sources/FilesImpl/ImageDownsampling.swift",
+      "Sources/FilesTestKit/Mocks.swift"
     ]
+  },
+  "TestKit": {
+    "title": "Тестовые реализации сервисов",
+    "aliases": ["mocks", "моки", "заглушки"],
+    "flow": "Подключи продукт <Имя пакета>TestKit только к тестам или превью. Очередь HTTP задаёт ответы и ошибки, RecordingSleeper фиксирует задержки. Есть управляемые конфиги, версии, изображения и приёмник метрик. См. примеры в README каждого пакета.",
+    "read": [
+      "Packages/Platform/NetworkKit/Sources/NetworkKitTestKit/Mocks.swift",
+      "Packages/Platform/FoundationKit/Sources/FoundationKitTestKit/Mocks.swift",
+      "Packages/Platform/RemoteConfig/Sources/RemoteConfigTestKit/Mocks.swift",
+      "Packages/Platform/AppUpdate/Sources/AppUpdateTestKit/Mocks.swift",
+      "Packages/Platform/MetricsKit/Sources/MetricsKitTestKit/Mocks.swift",
+      "Packages/Platform/Files/Sources/FilesTestKit/Mocks.swift"
+    ],
+    "tests": ["NetworkKitTests", "FoundationKitTests", "RemoteConfigTests", "AppUpdateTests", "MetricsKitTests", "FilesTests"],
+    "guide": "README.md#Тестовые реализации"
   },
   "UI": {
     "title": "Сквозные UI-тесты, идентификаторы и изоляция",

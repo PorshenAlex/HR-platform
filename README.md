@@ -39,6 +39,10 @@
 
 Префикс `Platform_` задаётся в имени пакета. В зависимостях SwiftPM для локального пакета указывайте имя каталога, например `.product(name: "StorageKitAPI", package: "StorageKit")`. Подключайте реализации в [AppComposition](PulsePackage/Sources/PulseImpl/AppComposition.swift), а в сервисах используйте протоколы из API. UI-таргеты могут напрямую использовать компоненты `DesignSystemImpl`.
 
+## Тестовые реализации
+
+У NetworkKit, FoundationKit, RemoteConfig, AppUpdate, MetricsKit и Files есть отдельные продукты с суффиксом `TestKit`. Подключайте их к тестовому таргету или отдельному модулю превью. Например, в `dependencies` тестов добавьте `.product(name: "NetworkKitTestKit", package: "NetworkKit")`. Заглушки хранят запросы только в памяти. Создавайте новый экземпляр для каждого теста и используйте вымышленные данные. Карта примеров — `Scripts/agent.py context TestKit`.
+
 ## Дизайн-система
 
 [Карта экранов, токенов и компонентов](Docs/DesignSystem.md) описывает источники из Pulse Design, работу с темой и проверку доступности. В Debug откройте меню с жуком и выберите **Дизайн-система**. В каталоге есть [аналитика](Docs/Screenshots/Analytics-iPad.png), [сотрудники](Docs/Screenshots/People-iPhone.png) и токены. Данные каталога не входят в Release.

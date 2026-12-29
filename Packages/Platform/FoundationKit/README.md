@@ -36,3 +36,19 @@ func read(_ load: @escaping @Sendable () async throws -> Data) async throws -> D
 ## Проверка
 
 Из корня репозитория запустите `make test` или выберите в схеме Pulse набор `FoundationKitTests`.
+
+## FoundationKitTestKit
+
+Подключите отдельный продукт `FoundationKitTestKit` к тестам. Передайте RecordingSleeper в withRetry как sleeper и проверяйте delays. Реального ожидания нет. Отмена выбрасывает CancellationError.
+
+```swift
+import FoundationKitAPI
+import FoundationKitTestKit
+import Testing
+
+@MainActor @Test func testDouble() async throws {
+    let mock = RecordingSleeper()
+    try await mock.sleep(for: .seconds(1))
+    #expect(await mock.delays == [.seconds(1)])
+}
+```

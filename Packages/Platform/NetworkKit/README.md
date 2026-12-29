@@ -34,3 +34,9 @@ func search(base: URL, text: String) async throws -> [Entry] {
 ## Проверка
 
 Из корня репозитория запустите `make test` или выберите в схеме Pulse набор `NetworkKitTests`.
+
+## NetworkKitTestKit
+
+Подключите продукт только к тестам. Передайте `MockHTTPClient([.failure(.timedOut), .response(200, body: Data("true".utf8))])` в DefaultAPIClient. По одному шагу на вызов в порядке поступления. Необязательный delay задаёт отменяемую задержку после выбора шага. Лишний вызов завершится ScriptError.exhausted. После выполнения проверьте `await mock.requests`. Используйте только синтетические заголовки и тела.
+
+Для проверки клиента сервиса без HTTP достаточно `MockAPIClient { request in Data("42".utf8) }`. Обработчик видит параметры до адаптеров и может выбросить ошибку. Тело декодируется обычным JSONDecoder. Пример повторов без ожидания есть в NetworkTests.

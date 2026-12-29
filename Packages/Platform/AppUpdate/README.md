@@ -37,3 +37,21 @@ func check(_ config: any ConfigReading) -> AppUpdateRequirement {
 ## Проверка
 
 Из корня репозитория запустите `make test` или выберите в схеме Pulse набор `AppUpdateTests`.
+
+## AppUpdateTestKit
+
+Подключите отдельный продукт `AppUpdateTestKit` к тестам. Задайте решение политики и доступное обновление независимо. Меняйте их на MainActor перед проверкой отображения.
+
+```swift
+import AppUpdateAPI
+import AppUpdateTestKit
+import Testing
+
+@MainActor @Test func testDouble() async throws {
+    let prompt = AppUpdatePrompt(latestVersion: nil, updateURL: nil)
+    let mock = MockAppUpdateService(.hard(prompt))
+    #expect(mock.availableUpdate == prompt)
+    mock.requirement = .none
+    #expect(mock.requirement == .none)
+}
+```

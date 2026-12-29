@@ -5,6 +5,7 @@ let package = Package(
     name: "Platform_MetricsKit",
     platforms: [.iOS(.v17)],
     products: [
+        .library(name: "MetricsKitTestKit", targets: ["MetricsKitTestKit"]),
         .library(name: "MetricsKitAPI", targets: ["MetricsKitAPI"]),
         .library(name: "MetricsKitImpl", targets: ["MetricsKitImpl"])
     ],
@@ -17,7 +18,8 @@ let package = Package(
             "MetricsKitAPI",
             .product(name: "FoundationKitAPI", package: "FoundationKit")
         ]),
-        .testTarget(name: "MetricsKitTests", dependencies: ["MetricsKitAPI", "MetricsKitImpl",
+        .target(name: "MetricsKitTestKit", dependencies: ["MetricsKitAPI"]),
+        .testTarget(name: "MetricsKitTests", dependencies: ["MetricsKitTestKit", "MetricsKitAPI", "MetricsKitImpl",
             .product(name: "FoundationKitAPI", package: "FoundationKit")])
     ]
 )

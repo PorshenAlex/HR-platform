@@ -5,6 +5,7 @@ let package = Package(
     name: "Platform_Files",
     platforms: [.iOS(.v17)],
     products: [
+        .library(name: "FilesTestKit", targets: ["FilesTestKit"]),
         .library(name: "FilesAPI", targets: ["FilesAPI"]),
         .library(name: "FilesImpl", targets: ["FilesImpl"])
     ],
@@ -13,6 +14,7 @@ let package = Package(
         .target(name: "FilesImpl", dependencies: [
             "FilesAPI"
         ]),
-        .testTarget(name: "FilesTests", dependencies: ["FilesAPI", "FilesImpl"])
+        .target(name: "FilesTestKit", dependencies: ["FilesAPI"]),
+        .testTarget(name: "FilesTests", dependencies: ["FilesTestKit", "FilesAPI", "FilesImpl"])
     ]
 )

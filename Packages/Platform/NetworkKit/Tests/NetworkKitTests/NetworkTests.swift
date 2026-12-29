@@ -3,38 +3,20 @@ import FoundationKitAPI
 import NetworkKitAPI
 import NetworkKitImpl
 import Testing
+import NetworkKitTestKit
+import FoundationKitTestKit
 
-private actor Stub: HTTPClient {
-    var requests: [URLRequest] = []
-    var codes: [Int]
-    let data: Data
-    init(_ codes: [Int], body: String = "true") {
-        self.codes = codes
-        data = Data(body.utf8)
-    }
-
-    func data(for request: URLRequest) throws -> (Data, HTTPURLResponse) {
-        requests.append(request)
-        let url = try #require(request.url)
-        let code = try #require(codes.first)
-        codes.removeFirst()
-        let response = try #require(HTTPURLResponse(
-            url: url, statusCode: code, httpVersion: nil, headerFields: ["Retry-After": "2"]
-        ))
-        return (data, response)
-    }
-}
-
-private actor Recorder: RetrySleeper {
-    var delays: [Duration] = []
-    func sleep(for duration: Duration) { delays.append(duration) }
+private func stubHTTP(_ codes: [Int], body: String = "true") -> MockHTTPClient {
+    MockHTTPClient(codes.map {
+        .response($0, body: Data(body.utf8), headers: ["Retry-After": "2"])
+    })
 }
 
 struct NetworkTests {
     private let base = URL(string: "https://example.org/api")!
 
     @Test func queryAndHeaders() async throws {
-        let stub = Stub([200])
+        let stub = stubHTTP([200])
         let client = DefaultAPIClient(
             baseURL: base, httpClient: stub,
             adapters: [RequestIDAdapter(), BearerTokenAdapter { "test" }]
@@ -54,8 +36,8 @@ struct NetworkTests {
     }
 
     @Test func retryOnlyTransientReads() async throws {
-        let stub = Stub([429, 200, 503, 401])
-        let recorder = Recorder()
+        let stub = stubHTTP([429, 200, 503, 401])
+        let recorder = RecordingSleeper()
         let client = RetryingAPIClient(
             wrapping: DefaultAPIClient(baseURL: base, httpClient: stub), sleeper: recorder
         )
@@ -71,7 +53,7 @@ struct NetworkTests {
     }
 
     @Test func emptyAndInvalidResponses() async throws {
-        let stub = Stub([204, 200, 200], body: "")
+        let stub = stubHTTP([204, 200, 200], body: "")
         let client = DefaultAPIClient(baseURL: base, httpClient: stub)
         #expect(try await client.send(Endpoint<Int>(path: "a", noContentResponse: { 0 })) == 0)
         _ = try await client.send(Endpoint<EmptyResponse>(path: "b"))
@@ -80,4 +62,14 @@ struct NetworkTests {
             try await client.send(Endpoint<Bool>(path: "https://example.net"))
         }
     }
+}
+
+@Test func scriptedClients() async throws {
+    let client = MockAPIClient { _ in Data("42".utf8) }
+    #expect(try await client.send(Endpoint<Int>(path: "count")) == 42)
+    #expect(await client.requests.first?.path == "count")
+    let mock = MockHTTPClient([.failure(.timedOut)])
+    let request = URLRequest(url: URL(string: "https://example.org")!)
+    await #expect(throws: URLError.self) { try await mock.data(for: request) }
+    await #expect(throws: MockHTTPClient.ScriptError.exhausted) { try await mock.data(for: request) }
 }

@@ -26,3 +26,23 @@ func preview(bytes: Data) async throws -> UIImage {
 ## Проверка
 
 Из корня репозитория запустите `make test` или выберите в схеме Pulse набор `FilesTests`.
+
+## FilesTestKit
+
+Подключите отдельный продукт `FilesTestKit` к тестам. Передайте асинхронный обработчик. Он может вернуть картинку, приостановиться или выбросить ошибку. requests учитывает промахи кеша, clear сохраняет историю.
+
+```swift
+import UIKit
+import FilesAPI
+import FilesTestKit
+import Testing
+
+@MainActor @Test func testDouble() async throws {
+    let mock = MockImageLoader { _ in UIImage() }
+    let request = ImageRequest(id: "a", maxPixelSize: 64)
+    _ = try await mock.image(for: request)
+    #expect(mock.cachedImage(for: request) != nil)
+    mock.clear()
+    #expect(mock.cachedImage(for: request) == nil)
+}
+```

@@ -33,3 +33,24 @@ func example() async throws {
 ## Проверка
 
 Из корня репозитория запустите `make test` или выберите в схеме Pulse набор `RemoteConfigTests`.
+
+## RemoteConfigTestKit
+
+Подключите отдельный продукт `RemoteConfigTestKit` к тестам. Передайте начальные значения и необязательный loader. publish меняет снимок вручную, refreshes хранит force. Для проверки TTL и подмен используйте настоящий RemoteConfig.
+
+```swift
+import RemoteConfigAPI
+import RemoteConfigTestKit
+import Testing
+
+@MainActor @Test func testDouble() async throws {
+    let mock = MockRemoteConfigService { ["a": .bool(true)] }
+    var stream = mock.updates.makeAsyncIterator()
+    #expect(await stream.next() == [:])
+    let refreshed = await mock.refresh(force: true)
+    #expect(refreshed && mock.isEnabled("a"))
+    #expect(await stream.next() == mock.values)
+    mock.invalidate()
+    #expect(await stream.next() == nil)
+}
+```

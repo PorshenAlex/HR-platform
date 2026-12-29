@@ -5,6 +5,7 @@ let package = Package(
     name: "Platform_AppUpdate",
     platforms: [.iOS(.v17)],
     products: [
+        .library(name: "AppUpdateTestKit", targets: ["AppUpdateTestKit"]),
         .library(name: "AppUpdateAPI", targets: ["AppUpdateAPI"]),
         .library(name: "AppUpdateImpl", targets: ["AppUpdateImpl"])
     ],
@@ -17,7 +18,8 @@ let package = Package(
             "AppUpdateAPI",
             .product(name: "RemoteConfigAPI", package: "RemoteConfig")
         ]),
-        .testTarget(name: "AppUpdateTests", dependencies: ["AppUpdateAPI", "AppUpdateImpl",
+        .target(name: "AppUpdateTestKit", dependencies: ["AppUpdateAPI"]),
+        .testTarget(name: "AppUpdateTests", dependencies: ["AppUpdateTestKit", "AppUpdateAPI", "AppUpdateImpl",
             .product(name: "RemoteConfigAPI", package: "RemoteConfig")])
     ]
 )
