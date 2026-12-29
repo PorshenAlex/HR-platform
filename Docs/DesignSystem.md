@@ -1,6 +1,6 @@
 # Дизайн-система Пульса
 
-В Debug откройте меню с жуком → «Дизайн-система». Вверху выберите «Аналитика», «Сотрудники» или «Токены». Тема следует за настройкой меню отладки. Размер шрифта, жирный текст и контраст берутся из системы. Примеры из CorporateProfile находятся в [каталоге](../App/Debug/DesignCatalog.swift) и исключены из Release.
+В Debug откройте меню с жуком → «Дизайн-система». Вверху выберите «Аналитика», «Сотрудники» или «Токены». Тема следует за настройкой меню отладки. Размер шрифта, жирный текст и контраст берутся из системы. Примеры из CorporateProfile находятся в [каталоге](../Packages/Platform/DevSupport/Sources/DevSupportImpl/DesignCatalog.swift) и исключены из Release.
 
 ### Снимки с симуляторов
 
@@ -25,7 +25,7 @@
 
 ## Слои и токены
 
-У [пакета Platform](../Packages/Platform/Package.swift) два самостоятельных продукта по образцу Communication-platform-2. [DesignSystemCore](../Packages/Platform/Sources/DesignSystemCore) содержит тему и токены. [DesignSystem](../Packages/Platform/Sources/DesignSystem) переэкспортирует ядро и добавляет компоненты SwiftUI. У этих двух таргетов нет зависимостей от авторизации, сетевых модулей, модели сотрудника или сторонних библиотек.
+В [Platform_DesignSystem](../Packages/Platform/DesignSystem/Package.swift) два продукта. [DesignSystemAPI](../Packages/Platform/DesignSystem/Sources/DesignSystemAPI) содержит тему, токены, модели аватара, заголовка карточки и графиков. [DesignSystemImpl](../Packages/Platform/DesignSystem/Sources/DesignSystemImpl) зависит от API и реализует компоненты SwiftUI, модификатор `.pulseFont` и отрисовку диаграмм. Для экрана с компонентами импортируйте оба модуля. Если нужны только модели или токены, достаточно `DesignSystemAPI`. Пакет не зависит от авторизации и сторонних библиотек.
 
 | Группа | Основание в CorporateProfile | Применение |
 | --- | --- | --- |
@@ -41,7 +41,8 @@
 У `PulseTheme` нет глобального изменяемого состояния. Пример локальной замены значений в SwiftUI
 
 ```swift
-import DesignSystem
+import DesignSystemAPI
+import DesignSystemImpl
 import SwiftUI
 
 struct TeamCard: View {

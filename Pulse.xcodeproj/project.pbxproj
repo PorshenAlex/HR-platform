@@ -7,10 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2D691E4386334C979F2EE881 /* DemoAuthorization in Frameworks */ = {isa = PBXBuildFile; productRef = 2D691E4386334C979F2EE882 /* DemoAuthorization */; };
-		2D691E4386334C979F2EE883 /* DemoAuthorization in Frameworks */ = {isa = PBXBuildFile; productRef = 2D691E4386334C979F2EE884 /* DemoAuthorization */; };
-		318503EB776252DA900E2D22 /* PulsePlatform in Frameworks */ = {isa = PBXBuildFile; productRef = 5EAEAF084F7920B4EB4D9700 /* PulsePlatform */; };
-		DFABF512CB2A6AF30E7D7880 /* PulsePlatform in Frameworks */ = {isa = PBXBuildFile; productRef = D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */; };
+		318503EB776252DA900E2D22 /* PulsePackage in Frameworks */ = {isa = PBXBuildFile; productRef = 5EAEAF084F7920B4EB4D9700 /* PulsePackage */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,7 +24,6 @@
 		1C73511B56642889ACD4A064 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		9AC3B5AD93CBC0305C62F78F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9C4CBE5617B8C80CCB6D1FB4 /* PulseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA97D1DDD31409501EE8BF8B /* PulseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D8891741D9A09E49C5F95A7A /* Pulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -42,11 +38,6 @@
 			path = PulseUITests;
 			sourceTree = "<group>";
 		};
-		E40618E5198C895AB5E69256 /* PulseTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PulseTests;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,17 +45,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				318503EB776252DA900E2D22 /* PulsePlatform in Frameworks */,
-				2D691E4386334C979F2EE881 /* DemoAuthorization in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		6CE8DF12697D2AB3A233199D /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				DFABF512CB2A6AF30E7D7880 /* PulsePlatform in Frameworks */,
-				2D691E4386334C979F2EE883 /* DemoAuthorization in Frameworks */,
+				318503EB776252DA900E2D22 /* PulsePackage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -82,7 +63,6 @@
 			isa = PBXGroup;
 			children = (
 				D8891741D9A09E49C5F95A7A /* Pulse.app */,
-				AA97D1DDD31409501EE8BF8B /* PulseTests.xctest */,
 				9C4CBE5617B8C80CCB6D1FB4 /* PulseUITests.xctest */,
 			);
 			name = Products;
@@ -102,7 +82,6 @@
 			children = (
 				0D04BFEB7D64B71C74FC925C /* App */,
 				87E89ABB4C1C551FE08D355D /* Config */,
-				E40618E5198C895AB5E69256 /* PulseTests */,
 				4ED5F3E17C32828ACAE4E049 /* PulseUITests */,
 				4EDC8BFAFC6BD936B849F38C /* Products */,
 			);
@@ -111,30 +90,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		11FEE535930570FC5CD8EFB1 /* PulseTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 9C8E41DD6EE3C25370D71CE3 /* Build configuration list for PBXNativeTarget "PulseTests" */;
-			buildPhases = (
-				238EF5EB5B93DBCAD2D58A53 /* Sources */,
-				6CE8DF12697D2AB3A233199D /* Frameworks */,
-				C661439A6F6B0FA722B10804 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				E40618E5198C895AB5E69256 /* PulseTests */,
-			);
-			name = PulseTests;
-			packageProductDependencies = (
-				D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */,
-				2D691E4386334C979F2EE884 /* DemoAuthorization */,
-			);
-			productName = PulseTests;
-			productReference = AA97D1DDD31409501EE8BF8B /* PulseTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
 		D6DEE54F533DE5E29C1DD527 /* PulseUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 67EAC83B27C58431D3A937D8 /* Build configuration list for PBXNativeTarget "PulseUITests" */;
@@ -175,8 +130,7 @@
 			);
 			name = Pulse;
 			packageProductDependencies = (
-				5EAEAF084F7920B4EB4D9700 /* PulsePlatform */,
-				2D691E4386334C979F2EE882 /* DemoAuthorization */,
+				5EAEAF084F7920B4EB4D9700 /* PulsePackage */,
 			);
 			productName = Pulse;
 			productReference = D8891741D9A09E49C5F95A7A /* Pulse.app */;
@@ -200,16 +154,12 @@
 				Base,
 			);
 			mainGroup = EB814BE3CA3B78C0734C5605;
-			packageReferences = (
-				C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4EDC8BFAFC6BD936B849F38C /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				F7A403C6CDF31E726EF49E1D /* Pulse */,
-				11FEE535930570FC5CD8EFB1 /* PulseTests */,
 				D6DEE54F533DE5E29C1DD527 /* PulseUITests */,
 			);
 		};
@@ -230,24 +180,10 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C661439A6F6B0FA722B10804 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		04649A0F4F142AD5B826D68F /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		238EF5EB5B93DBCAD2D58A53 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -350,22 +286,6 @@
 			};
 			name = Release;
 		};
-		E927568A3BE6B6BB41176A5B /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = ru.hrplatform.pulse.native.PulseTests;
-			};
-			name = Debug;
-		};
-		F8EBC9C0099D2DB3BB8051AE /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = ru.hrplatform.pulse.native.PulseTests;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -396,44 +316,12 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		9C8E41DD6EE3C25370D71CE3 /* Build configuration list for PBXNativeTarget "PulseTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				E927568A3BE6B6BB41176A5B /* Debug */,
-				F8EBC9C0099D2DB3BB8051AE /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/Platform;
-		};
-/* End XCLocalSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
-		2D691E4386334C979F2EE882 /* DemoAuthorization */ = {
+		5EAEAF084F7920B4EB4D9700 /* PulsePackage */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
-			productName = DemoAuthorization;
-		};
-		2D691E4386334C979F2EE884 /* DemoAuthorization */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
-			productName = DemoAuthorization;
-		};
-		5EAEAF084F7920B4EB4D9700 /* PulsePlatform */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
-			productName = PulsePlatform;
-		};
-		D5C6DC9C4C958E7E38AF55B7 /* PulsePlatform */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C78FFE19571018FBC93A7887 /* XCLocalSwiftPackageReference "Packages/Platform" */;
-			productName = PulsePlatform;
+			productName = PulsePackage;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

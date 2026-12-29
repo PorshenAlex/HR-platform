@@ -1,0 +1,49 @@
+import AuthorizationAPI
+import DemoAuthorization
+import DiagnosticsAPI
+import DiagnosticsImpl
+import Foundation
+import PulseAPI
+import StorageKitAPI
+import StorageKitImpl
+#if DEBUG
+import DevSupportAPI
+import DevSupportImpl
+#endif
+
+@MainActor
+public enum AppComposition {
+    public static func makePlatform() -> any PulseScene {
+        let (preferences, journal) = storage()
+        let reporting = LoginDiagnostics(preferences: preferences, journal: journal)
+        #if DEBUG
+        let debug = DebugConfiguration(preferences: preferences)
+        let authorization = DemoAuthorization.make(reporting: reporting) {
+            if ProcessInfo.processInfo.arguments.contains("-DemoDenied") { return .accessDenied }
+            switch debug.settings.scenario {
+            case .success: return nil
+            case .denied: return .accessDenied
+            case .offline: return .offline
+            case .update: return .updateRequired
+            }
+        }
+        return Platform(authorization: authorization, debug: debug, journal: journal)
+        #else
+        return Platform(authorization: DemoAuthorization.make(reporting: reporting))
+        #endif
+    }
+
+    private static func storage() -> (any PreferencesStoring, any LoginJournal) {
+        #if DEBUG
+        // Keep UI tests isolated from the developer's settings across app launches.
+        if let id = ProcessInfo.processInfo.environment["PULSE_UI_TEST_ID"],
+           let uuid = UUID(uuidString: id),
+           let defaults = UserDefaults(suiteName: "pulse.tests." + uuid.uuidString) {
+            let directory = URL.temporaryDirectory.appending(path: uuid.uuidString)
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            return (Preferences(defaults: defaults), DiagnosticFile(directory: directory))
+        }
+        #endif
+        return (Preferences(), DiagnosticFile())
+    }
+}

@@ -1,7 +1,5 @@
-import AuthorizationAPI
-import AuthorizationUI
-import DesignSystem
-import SwiftUI
+import PulseAPI
+import PulseImpl
 import UIKit
 
 @main
@@ -17,17 +15,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
-    private let platform = AppComposition.makePlatform()
+    private let platform: any PulseScene = AppComposition.makePlatform()
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
-        #if DEBUG
-        let window = DebugWindow(windowScene: scene)
-        #else
-        let window = UIWindow(windowScene: scene)
-        #endif
-        window.rootViewController = UIHostingController(rootView: RootView(platform: platform))
+        let window = platform.makeWindow(in: scene)
         self.window = window
         window.makeKeyAndVisible()
         open(connectionOptions.urlContexts)
@@ -38,7 +31,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func open(_ contexts: Set<UIOpenURLContext>) {
-        for context in contexts where platform.authorization.handle(context.url) { break }
+        for context in contexts where platform.handle(context.url) { break }
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
@@ -47,34 +40,5 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneWillEnterForeground(_ scene: UIScene) {
         platform.willEnterForeground()
-    }
-}
-
-private struct RootView: View {
-    @Environment(\.pulseTheme) private var theme
-    let platform: Platform
-
-    var body: some View {
-        #if DEBUG
-        content.modifier(DebugMenuPresenter(platform: platform))
-        #else
-        content
-        #endif
-    }
-
-    @ViewBuilder private var content: some View {
-        let authorization = platform.authorization
-        if case .signedIn = authorization.state {
-            PulseActionPage("Пульс") {
-                Text(authorization.mode == .demo ? "Деморежим" : "Вход выполнен")
-                    .pulseFont(.headline)
-                    .foregroundStyle(theme.colors[.text(.secondary)])
-                    .accessibilityIdentifier("session.mode")
-                PulseButtonView(.secondary(title: "Выйти", action: authorization.reset))
-                    .accessibilityIdentifier("session.signOut")
-            }
-        } else {
-            LoginView(authorization: authorization)
-        }
     }
 }

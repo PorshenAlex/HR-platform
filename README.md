@@ -4,7 +4,7 @@
 
 ## Запуск
 
-1. Откройте [Pulse.xcodeproj](Pulse.xcodeproj) в Xcode 16 или новее. Проект использует Swift 6, SwiftUI и UIKit Scenes.
+1. Откройте [Pulse.xcworkspace](Pulse.xcworkspace) в Xcode 16 или новее. Проект использует Swift 6, SwiftUI и UIKit Scenes.
 2. Выберите схему `Pulse`, симулятор iPhone или iPad с iOS 17.0 или новее и нажмите ⌘R.
 3. Нажмите **Войти в деморежиме**. Появится экран «Деморежим» с кнопкой **Выйти**. При выходе или новом запуске приложение возвращается на экран входа.
 
@@ -12,19 +12,37 @@
 
 Экран входа на [iPhone](Docs/Screenshots/iPhone.png) и [iPad](Docs/Screenshots/iPad.png).
 
+## Структура workspace
+
+[Pulse.xcworkspace](Pulse.xcworkspace/contents.xcworkspacedata) объединяет Xcode-проект и локальные пакеты SwiftPM. Открывайте workspace, чтобы Xcode видел продукт `PulsePackage` и [общую схему Pulse](Pulse.xcworkspace/xcshareddata/xcschemes/Pulse.xcscheme).
+
+- В [App](App) находятся делегаты UIKit, иконки и манифест конфиденциальности. Приложение подключает один продукт [PulsePackage](PulsePackage/Package.swift).
+- [PulseAPI](PulsePackage/Sources/PulseAPI/PulseScene.swift) задаёт контракт сцены. [PulseImpl](PulsePackage/Sources/PulseImpl) собирает зависимости, создаёт окно и корневой экран, передаёт входящие URL и управляет временем жизни сессии.
+- В [Packages/Platform](Packages/Platform) у каждого пакета есть свой `Package.swift`, каталог `Sources` с отдельными таргетами API и Impl и каталог `Tests`.
+
+| Пакет | API | Реализация |
+| --- | --- | --- |
+| [Platform_Authorization](Packages/Platform/Authorization/Package.swift) | `AuthorizationAPI` — сессия, состояния и протоколы входа | `AuthorizationImpl` — координатор. Экран `AuthorizationUI` и провайдер `DemoAuthorization` подключаются отдельно |
+| [Platform_DesignSystem](Packages/Platform/DesignSystem/Package.swift) | `DesignSystemAPI` — тема, токены и модели компонентов | `DesignSystemImpl` — компоненты SwiftUI и отрисовка графиков |
+| [Platform_StorageKit](Packages/Platform/StorageKit/Package.swift) | `StorageKitAPI` — флаги и протокол хранилища настроек | `StorageKitImpl` — хранение в UserDefaults |
+| [Platform_Diagnostics](Packages/Platform/Diagnostics/Package.swift) | `DiagnosticsAPI` — протокол журнала и формат записи | `DiagnosticsImpl` — OSLog и ограниченный по размеру файл JSONL |
+| [Platform_DevSupport](Packages/Platform/DevSupport/Package.swift) | `DevSupportAPI` — настройки и протокол управления ими | `DevSupportImpl` — меню, просмотр журнала и каталог компонентов в Debug |
+
+Префикс `Platform_` задаётся в имени пакета. В зависимостях SwiftPM для локального пакета указывайте имя каталога, например `.product(name: "StorageKitAPI", package: "StorageKit")`. Подключайте реализации в [AppComposition](PulsePackage/Sources/PulseImpl/AppComposition.swift), а в сервисах используйте протоколы из API. UI-таргеты могут напрямую использовать компоненты `DesignSystemImpl`.
+
 ## Дизайн-система
 
 [Карта экранов, токенов и компонентов](Docs/DesignSystem.md) описывает источники из Pulse Design, работу с темой и проверку доступности. В Debug откройте меню с жуком и выберите **Дизайн-система**. В каталоге есть [аналитика](Docs/Screenshots/Analytics-iPad.png), [сотрудники](Docs/Screenshots/People-iPhone.png) и токены. Данные каталога не входят в Release.
 
 ## Как подключить другую аутентификацию
 
-[AuthorizationAPI](Packages/Platform/Sources/AuthorizationAPI/Authorization.swift) доступен как отдельный продукт [пакета Platform](Packages/Platform/Package.swift). Приложение и экран входа используют протокол `Authorizing`. [DemoAuthorization](Packages/Platform/Sources/DemoAuthorization/DemoAuthorization.swift) подключается отдельно в [AppComposition.makePlatform()](App/AppComposition.swift). В `PulsePlatform` демо не входит.
+[AuthorizationAPI](Packages/Platform/Authorization/Sources/AuthorizationAPI/Authorization.swift) доступен как отдельный продукт. Приложение и экран входа используют протокол `Authorizing`. [DemoAuthorization](Packages/Platform/Authorization/Sources/DemoAuthorization/DemoAuthorization.swift) подключается в [AppComposition.makePlatform()](PulsePackage/Sources/PulseImpl/AppComposition.swift).
 
 1. В закрытом репозитории добавьте зависимость от `AuthorizationAPI`. Реализуйте `Authorizing` как `@MainActor @Observable` класс с режимом `.standard`. Методы `signIn()`, `handle(_:)` и `reset()` отвечают за начало входа, обработку входящих URL и завершение сессии.
 2. Публикуйте `.signedIn(Session)` только после подтверждения доступа. При ошибке возвращайте `.failed(LoginFailure)`. При сбросе отменяйте текущую попытку и переходите в `.signedOut`. Приложение не переключает провайдера при ошибке.
-3. В целевой сборке замените зависимость `DemoAuthorization` и вызов её фабрики в `AppComposition` на свой модуль. Передайте его в `Platform(authorization:preferences:diagnosticFile:)`. Настройки стендов, SDK, URL-схемы и другие параметры интеграции остаются в закрытой сборке.
+3. Замените зависимость `DemoAuthorization` в [манифесте PulsePackage](PulsePackage/Package.swift) и вызовы фабрики в `AppComposition` для Debug и Release. Передайте свою реализацию в параметр `authorization` при создании `Platform`. Настройки стендов, SDK, URL-схемы и другие параметры интеграции остаются в закрытой сборке.
 
-Если вход состоит из идентификации и проверки сессии, можно использовать готовый [AuthorizationCoordinator](Packages/Platform/Sources/AuthorizationImpl/AuthorizationCoordinator.swift) из продукта `AuthorizationImpl`. Для этого достаточно реализовать `IdentityProvider` и `SessionVerifying`. Координатор принимает провайдера, журнал и фабрику проверки. Он создаёт новую проверку для каждой попытки и игнорирует результат после сброса.
+Если вход состоит из идентификации и проверки сессии, можно использовать готовый [AuthorizationCoordinator](Packages/Platform/Authorization/Sources/AuthorizationImpl/AuthorizationCoordinator.swift) из продукта `AuthorizationImpl`. Для этого достаточно реализовать `IdentityProvider` и `SessionVerifying`. Координатор принимает провайдера, журнал и фабрику проверки. Он создаёт новую проверку для каждой попытки и игнорирует результат после сброса.
 
 ```swift
 let authorization = AuthorizationCoordinator(
@@ -35,7 +53,7 @@ let authorization = AuthorizationCoordinator(
 )
 ```
 
-Режим доступен через `platform.authorization.mode`. Демо возвращает вымышленную сессию с `personID` и `tenant`, равными `"demo"`. Для новых экранов в этом режиме используйте локальные данные.
+Внутри `PulseImpl` режим доступен через `platform.authorization.mode`. Демо возвращает вымышленную сессию с `personID` и `tenant`, равными `"demo"`. Для новых экранов в этом режиме используйте локальные данные.
 
 ## Меню отладки
 
@@ -55,7 +73,7 @@ make test
 make release-check
 ```
 
-`make test` запускает Swift Testing и XCUITest на iPhone 15 Pro и iPad Pro 11″ (M4) с iOS 17.5. Для других симуляторов передайте `PHONE='platform=iOS Simulator,id=…'` и `PAD='platform=iOS Simulator,id=…'`. Тесты проверяют смену пользователя, отмену проверки, вход, выход, ошибки, повторный вход, настройки и журнал. Для UI-тестов используются отдельные настройки и временные файлы.
+`make test` запускает тесты Swift Testing из всех шести пакетов и [PulseUITests](PulseUITests) из Xcode-проекта на iPhone 15 Pro и iPad Pro 11″ (M4) с iOS 17.5. Для других симуляторов передайте `PHONE='platform=iOS Simulator,id=…'` и `PAD='platform=iOS Simulator,id=…'`. Тесты проверяют передачу URL, возврат из фона, смену пользователя, отмену проверки, вход, выход, ошибки, повторный вход, дизайн-систему, настройки и журнал. Для UI-тестов используются отдельные настройки и временные файлы.
 
 `make release-check` собирает Release для устройств без подписи. Результаты сборки и тестов находятся в `.build/DerivedData`. Каталог переопределяется параметром `DERIVED_DATA`.
 

@@ -1,4 +1,4 @@
-XCODE = xcodebuild -project Pulse.xcodeproj -scheme Pulse -derivedDataPath "$(DERIVED_DATA)"
+XCODE = xcodebuild -workspace Pulse.xcworkspace -scheme Pulse -derivedDataPath "$(DERIVED_DATA)"
 DERIVED_DATA ?= .build/DerivedData
 PHONE ?= platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5
 PAD ?= platform=iOS Simulator,name=iPad Pro 11-inch (M4),OS=17.5
