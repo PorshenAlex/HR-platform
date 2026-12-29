@@ -1,0 +1,190 @@
+{
+  "PulsePackage": {
+    "title": "Сцена, сборка зависимостей и жизненный цикл сессии",
+    "aliases": ["app", "scene", "session", "composition", "deeplink", "сессия", "фон"],
+    "flow": "SceneDelegate создаёт отдельный PulseScene. AppComposition выбирает сервисы, Platform открывает RootView и передаёт URL авторизации. При возврате из фона сбрасываются signedIn и verifying по истечении задержки (600 с в Release).",
+    "read": [
+      "App/PulseApp.swift#class SceneDelegate",
+      "PulsePackage/Sources/PulseImpl/AppComposition.swift#func makePlatform",
+      "PulsePackage/Sources/PulseImpl/Platform.swift#func willEnterForeground",
+      "PulsePackage/Sources/PulseImpl/RootView.swift#private var content"
+    ]
+  },
+  "Authorization": {
+    "title": "Демовход, ошибки, повтор и выход",
+    "aliases": ["login", "auth", "demo", "вход", "авторизация"],
+    "flow": "LoginView → Authorizing → AuthorizationCoordinator → IdentityProvider → SessionVerifying. DemoAuthorization даёт локальную реализацию. reset отменяет проверку. Повтор после ошибки сервиса может использовать разблокированную идентификацию. Отображение сессии см. в PulsePackage.",
+    "read": [
+      "Sources/AuthorizationAPI/Authorization.swift#protocol Authorizing",
+      "Sources/AuthorizationImpl/AuthorizationCoordinator.swift#func signIn",
+      "Sources/DemoAuthorization/DemoAuthorization.swift#enum DemoAuthorization",
+      "Sources/AuthorizationUI/LoginView.swift"
+    ],
+    "guide": "README.md#Как подключить другую аутентификацию"
+  },
+  "DesignSystem": {
+    "title": "Тема, токены, доступность и компоненты",
+    "aliases": ["design", "theme", "colors", "charts", "дизайн", "тема", "графики"],
+    "flow": "PulseTheme задаёт окружение SwiftUI. API хранит токены и модели, Impl рисует компоненты и графики. Каталог примеров находится в DevSupport. При правках UI проверь тёмную тему, крупный шрифт и iPad.",
+    "read": [
+      "Sources/DesignSystemAPI/Theme.swift#struct PulseTheme",
+      "Sources/DesignSystemImpl/Components/Controls.swift#struct PulseButtonView",
+      "Sources/DesignSystemImpl/Charts/ChartView.swift",
+      "Packages/Platform/DevSupport/Sources/DevSupportImpl/DesignCatalog.swift"
+    ],
+    "guide": "Docs/DesignSystem.md#Слои и токены"
+  },
+  "StorageKit": {
+    "title": "Настройки и UserDefaults",
+    "aliases": ["storage", "preferences", "defaults", "хранилище"],
+    "flow": "На MainActor Preferences хранит Feature как Bool и Codable как JSON Data. Отсутствующие и нечитаемые данные дают nil. Ключи и очистку определяет сервис-владелец. В тестах используй отдельный suite.",
+    "read": [
+      "Sources/StorageKitAPI/PreferencesStoring.swift",
+      "Sources/StorageKitImpl/Preferences.swift#struct Preferences"
+    ]
+  },
+  "RemoteConfig": {
+    "title": "Снимки конфигурации, типы, кеш и обновление",
+    "aliases": ["config", "remote", "конфиг"],
+    "flow": "Приоритет в Debug от высокого к низкому — overrides → актуальный снимок → defaults. defaults задаёт ключи и корневые типы. refresh объединяет запросы, force заменяет загрузку. invalidate закрывает потоки. Редактор и демо-ключи см. в Flags.",
+    "read": [
+      "Sources/RemoteConfigAPI/RemoteConfig.swift#protocol ConfigReading",
+      "Sources/RemoteConfigAPI/RemoteConfigJSON.swift",
+      "Sources/RemoteConfigImpl/RemoteConfig.swift#func refresh",
+      "Sources/RemoteConfigImpl/RemoteConfig.swift#func publish"
+    ]
+  },
+  "Flags": {
+    "title": "Локальные feature flags и редактор JSON",
+    "aliases": ["ff", "featureflags", "overrides", "флаги", "флаг", "подмены", "ConfigInput"],
+    "flow": "В Debug AppComposition регистрирует demo.* без loader. ConfigInput проверяет тип. Меню хранит черновик до «Готово», затем ConfigEditing.apply сохраняет подмены для scope. RootView читает результирующие значения. «Отмена» отбрасывает черновик.",
+    "read": [
+      "PulsePackage/Sources/PulseImpl/AppComposition.swift#let config = RemoteConfig",
+      "Packages/Platform/DevSupport/Sources/DevSupportImpl/ConfigList.swift#enum ConfigInput",
+      "Packages/Platform/DevSupport/Sources/DevSupportImpl/DebugMenu.swift#func apply",
+      "Packages/Platform/RemoteConfig/Sources/RemoteConfigImpl/RemoteConfig.swift#func apply(overrides",
+      "PulsePackage/Sources/PulseImpl/RootView.swift#demo.showMessage"
+    ],
+    "tests": ["RemoteConfigTests", "DevSupportTests", "PulseUITests/PulseUITests/testConfigOverrideSurvivesRestartAndCanBeReset"],
+    "guide": "Packages/Platform/DevSupport/README.md#Флаги функций"
+  },
+  "DevSupport": {
+    "title": "Меню отладки, настройки, сценарии и каталог",
+    "aliases": ["debug", "menu", "catalog", "отладка", "меню"],
+    "flow": "DebugWindow и DebugMenuPresenter открывают меню в Debug. DebugConfiguration применяет настройки при подтверждении. AppComposition использует выбранный сценарий при следующем входе. Подмена конфигурации описана в Flags, просмотр журнала — в Diagnostics.",
+    "read": [
+      "Sources/DevSupportAPI/DebugSettings.swift",
+      "Sources/DevSupportImpl/DebugMenu.swift#struct DebugMenuPresenter",
+      "Sources/DevSupportImpl/DebugConfiguration.swift#func apply"
+    ]
+  },
+  "Diagnostics": {
+    "title": "Журнал входа, OSLog и локальная запись",
+    "aliases": ["logs", "journal", "журнал", "логи", "диагностика"],
+    "flow": "LoginDiagnostics принимает LoginEvent. При включённой записи BufferedMetrics доставляет разрешённые события в DiagnosticFile (JSONL). DebugJournal читает журнал и вызывает exportArchive. Для упаковки см. Observation. Содержимое журнала и персональные данные в контекст не выводи.",
+    "read": [
+      "Sources/DiagnosticsImpl/LoginDiagnostics.swift#func record",
+      "Sources/DiagnosticsImpl/DiagnosticFile.swift#func append",
+      "Packages/Platform/DevSupport/Sources/DevSupportImpl/DebugJournal.swift",
+      "Scripts/diagnostics.py"
+    ]
+  },
+  "MetricsKit": {
+    "title": "Очередь метрик, приём и доставка пачек",
+    "aliases": ["metrics", "batch", "метрики"],
+    "flow": "BufferedMetrics проверяет событие, ограничивает очередь и вызывает внедрённую доставку. В демо AppComposition задаёт batchSize 1 и локальную доставку из Diagnostics. При изменении повторов проверь ошибки, отмену и invalidate.",
+    "read": [
+      "Sources/MetricsKitAPI/MetricsService.swift",
+      "Sources/MetricsKitImpl/BufferedMetrics.swift#func record",
+      "Sources/MetricsKitImpl/BufferedMetrics.swift#func drain"
+    ]
+  },
+  "Observation": {
+    "title": "Ротация журнала и локальный ZIP",
+    "aliases": ["zip", "archive", "rotation", "экспорт", "архив"],
+    "flow": "DiagnosticFile применяет LogRotationPolicy и проверяет записи при экспорте. LogArchiver кодирует их, ZIPWriter собирает архив в памяти. Это отдельный пакет, import Observation в Swift-коде обозначает системный фреймворк.",
+    "read": [
+      "Sources/ObservationAPI/LogPolicy.swift",
+      "Sources/ObservationImpl/LogArchiver.swift#func archive",
+      "Sources/ObservationImpl/ZIPWriter.swift",
+      "Packages/Platform/Diagnostics/Sources/DiagnosticsImpl/DiagnosticFile.swift#func exportArchive"
+    ]
+  },
+  "FoundationKit": {
+    "title": "Типизированные ID, задержки и политика повторов",
+    "aliases": ["retry", "tagged", "повторы", "задержки"],
+    "flow": "Единственный API-таргет. Tagged различает идентификаторы на этапе компиляции. withRetry применяет RetryPolicy и внедрённый RetrySleeper. Тестируй бюджет попыток и отмену без реального ожидания. HTTP-правила принадлежат NetworkKit.",
+    "read": [
+      "Sources/FoundationKitAPI/Tagged.swift",
+      "Sources/FoundationKitAPI/WithRetry.swift#func withRetry",
+      "Sources/FoundationKitAPI/RetryPolicy.swift"
+    ]
+  },
+  "NetworkKit": {
+    "title": "HTTP, адаптеры, декодирование и повторы GET",
+    "aliases": ["network", "http", "сеть", "запросы"],
+    "flow": "Endpoint → DefaultAPIClient → адаптеры по порядку → HTTPClient → декодер или NetworkError. RetryingAPIClient оборачивает только повторы GET. В тестах подставляй HTTPClient и RetrySleeper. Демо этот пакет не использует.",
+    "read": [
+      "Sources/NetworkKitAPI/APIClient.swift",
+      "Sources/NetworkKitImpl/DefaultAPIClient.swift#DefaultAPIClient",
+      "Sources/NetworkKitImpl/RetryingAPIClient.swift"
+    ]
+  },
+  "AppUpdate": {
+    "title": "Сравнение версий и рекомендации обновления",
+    "aliases": ["update", "version", "обновление", "версия"],
+    "flow": "ConfigAppUpdateService читает объект через ConfigReading и пересчитывает решение AppUpdatePolicy. Проверка правил отделена от UI. Сценарий updateRequired при демовходе задаёт PulsePackage, этот сервис в демо не подключён.",
+    "read": [
+      "Sources/AppUpdateImpl/ConfigAppUpdateService.swift",
+      "Sources/AppUpdateAPI/AppUpdateRequirement.swift#enum AppUpdatePolicy",
+      "Sources/AppUpdateAPI/AppVersion.swift"
+    ]
+  },
+  "Files": {
+    "title": "Загрузка, уменьшение и кеш изображений",
+    "aliases": ["image", "images", "thumbnail", "фото", "изображения"],
+    "flow": "Владелец сессии передаёт источник байтов. InMemoryImageCache объединяет загрузки по ключу с размером, ImageIO уменьшает изображение, декодированные данные ограничены по памяти. При выходе вызывай clear. В демо не подключён.",
+    "read": [
+      "Sources/FilesAPI/ImageLoading.swift",
+      "Sources/FilesImpl/InMemoryImageCache.swift#func image(for",
+      "Sources/FilesImpl/ImageDownsampling.swift"
+    ]
+  },
+  "UI": {
+    "title": "Сквозные UI-тесты, идентификаторы и изоляция",
+    "aliases": ["uitests", "xcuitest", "a11y", "доступность"],
+    "flow": "testApp генерирует PULSE_UI_TEST_ID для изоляции UserDefaults и временного журнала. Для проверки перезапуска сохраняй тот же экземпляр XCUIApplication. Ищи элементы по accessibilityIdentifier. Проверь хотя бы iPhone и iPad при изменении раскладки.",
+    "read": [
+      "PulseUITests/PulseUITests.swift#func testApp",
+      "PulsePackage/Sources/PulseImpl/AppComposition.swift#PULSE_UI_TEST_ID"
+    ],
+    "tests": ["PulseUITests"]
+  },
+  "Build": {
+    "title": "Xcode-проект, подключение пакетов и схема",
+    "aliases": ["xcode", "package", "scheme", "сборка", "пакет"],
+    "flow": "Pulse зависит только от продукта PulsePackage. Каталоги локальных пакетов в навигаторе позволяют запускать тесты общей схемой. Новому пакету нужны манифест, ссылка в группе Platform, TestableReference и маршрут. После правок проверь make agent-check, make build, make test и make release-check.",
+    "read": [
+      "Makefile",
+      "Config/App.xcconfig",
+      "Pulse.xcodeproj/project.pbxproj#packageReferences =",
+      "Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme#<Testables>",
+      "PulsePackage/Package.swift"
+    ],
+    "tests": []
+  },
+  "Product": {
+    "title": "Планы MVP, экраны и границы демо",
+    "aliases": ["mvp", "roadmap", "планы", "экраны"],
+    "flow": "Docs/MVP.md описывает планы. Текущее поведение сверяй с RootView и AppComposition. В репозитории доступны локальный вход и демосессия. Подключение корпоративных сервисов требует отдельной постановки.",
+    "read": ["Docs/MVP.md#Контракты трёх экранов", "PulsePackage/Sources/PulseImpl/RootView.swift"],
+    "tests": []
+  },
+  "Harness": {
+    "title": "Маршруты агентов и проверки архитектуры",
+    "aliases": ["agent", "agents", "агенты", "контекст"],
+    "flow": "AGENTS.md задаёт общий минимум. Скрипт выбирает записи из Docs/AgentRoutes.json и находит строки в исходниках. Проверка сопоставляет карту с манифестами, схемой и проектом. После правок выполни make agent-check.",
+    "read": ["Docs/Agents.md", "Scripts/agent.py", "Scripts/agent_context.py", "Scripts/agent_checks.py", "Scripts/test_agent.py"],
+    "tests": []
+  }
+}
