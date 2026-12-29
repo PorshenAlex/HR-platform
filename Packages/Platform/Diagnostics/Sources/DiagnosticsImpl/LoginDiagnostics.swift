@@ -1,6 +1,7 @@
 import AuthorizationAPI
 import DiagnosticsAPI
 import Foundation
+import MetricsKitAPI
 import OSLog
 import StorageKitAPI
 
@@ -8,12 +9,18 @@ import StorageKitAPI
 public final class LoginDiagnostics: LoginReporting {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pulse", category: "login")
     private let preferences: any PreferencesStoring
-    private let journal: any LoginJournal
+    private let metrics: any MetricsService
+
+    public nonisolated static let eventNames: Set<String> = [
+        "start", "verification", "success", "reset",
+        "failure.identity", "failure.offline", "failure.accessDenied", "failure.updateRequired",
+        "failure.configuration", "failure.invalidResponse", "failure.unavailable"
+    ]
     private var start: ContinuousClock.Instant?
 
-    public init(preferences: any PreferencesStoring, journal: any LoginJournal) {
+    public init(preferences: any PreferencesStoring, metrics: any MetricsService) {
         self.preferences = preferences
-        self.journal = journal
+        self.metrics = metrics
     }
 
     public func record(_ event: LoginEvent) {
@@ -31,12 +38,23 @@ public final class LoginDiagnostics: LoginReporting {
         let ms = duration.seconds * 1000 + duration.attoseconds / 1_000_000_000_000_000
         logger.info("login \(name, privacy: .public) elapsedMs=\(ms, privacy: .public)")
         guard preferences.isEnabled(.diagnosticFile) else { return }
-        let entry = LoginJournalEntry(event: name, elapsedMs: ms)
-        Task {
-            do {
-                try await journal.append(entry)
-            } catch {
-                logger.error("Diagnostic file unavailable")
+        let metric = MetricEvent(name: name, elapsedMs: Int(ms))
+        Task { await metrics.record(metric) }
+    }
+
+    public nonisolated static func localDelivery(journal: any LoginJournal) -> MetricDelivery {
+        { batch in
+            guard batch.allSatisfy({ eventNames.contains($0.name) && $0.elapsedMs >= 0 }) else {
+                throw DeliveryError.rejected
+            }
+            for event in batch {
+                do {
+                    try await journal.append(LoginJournalEntry(event: event.name, elapsedMs: Int64(event.elapsedMs)))
+                } catch {
+                    Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pulse", category: "login")
+                        .error("Diagnostic file unavailable")
+                    throw DeliveryError.rejected
+                }
             }
         }
     }

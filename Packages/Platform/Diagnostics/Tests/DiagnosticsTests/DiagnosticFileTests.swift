@@ -1,10 +1,26 @@
 import DiagnosticsAPI
 import DiagnosticsImpl
 import Foundation
+import MetricsKitAPI
 import Testing
 
 struct DiagnosticFileTests {
     #if DEBUG
+    @Test func deliveryValidatesEntireBatchBeforeWriting() async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = DiagnosticFile(directory: root)
+        let deliver = LoginDiagnostics.localDelivery(journal: file)
+        let success = MetricEvent(name: "success", elapsedMs: 42)
+        await #expect(throws: DeliveryError.self) {
+            try await deliver([success, MetricEvent(name: "unregistered", elapsedMs: 1)])
+        }
+        #expect(try await file.read().isEmpty)
+        try await deliver([success])
+        #expect(try await file.read() == [LoginJournalEntry(event: "success", elapsedMs: 42)])
+    }
+
     @Test func canReadAndClearJournal() async throws {
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)

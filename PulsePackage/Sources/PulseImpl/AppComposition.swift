@@ -3,6 +3,7 @@ import DemoAuthorization
 import DiagnosticsAPI
 import DiagnosticsImpl
 import Foundation
+import MetricsKitImpl
 import PulseAPI
 import StorageKitAPI
 import StorageKitImpl
@@ -16,7 +17,11 @@ import RemoteConfigImpl
 public enum AppComposition {
     public static func makePlatform() -> any PulseScene {
         let (preferences, journal) = storage()
-        let reporting = LoginDiagnostics(preferences: preferences, journal: journal)
+        let metrics = BufferedMetrics(
+            allowedNames: LoginDiagnostics.eventNames, batchSize: 1,
+            deliver: LoginDiagnostics.localDelivery(journal: journal)
+        )
+        let reporting = LoginDiagnostics(preferences: preferences, metrics: metrics)
         #if DEBUG
         let debug = DebugConfiguration(preferences: preferences)
         let authorization = DemoAuthorization.make(reporting: reporting) {

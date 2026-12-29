@@ -13,5 +13,6 @@
       <FileRef location="group:NetworkKit"/>
       <FileRef location="group:AppUpdate"/>
       <FileRef location="group:Files"/>
+      <FileRef location="group:MetricsKit"/>
    </Group>
 </Workspace>

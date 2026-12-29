@@ -10,6 +10,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Authorization"),
+        .package(path: "../MetricsKit"),
         .package(path: "../StorageKit")
     ],
     targets: [
@@ -19,9 +20,13 @@ let package = Package(
             dependencies: [
                 "DiagnosticsAPI",
                 .product(name: "AuthorizationAPI", package: "Authorization"),
+                .product(name: "MetricsKitAPI", package: "MetricsKit"),
                 .product(name: "StorageKitAPI", package: "StorageKit")
             ]
         ),
-        .testTarget(name: "DiagnosticsTests", dependencies: ["DiagnosticsAPI", "DiagnosticsImpl"])
+        .testTarget(name: "DiagnosticsTests", dependencies: [
+            "DiagnosticsAPI", "DiagnosticsImpl",
+            .product(name: "MetricsKitAPI", package: "MetricsKit")
+        ])
     ]
 )
