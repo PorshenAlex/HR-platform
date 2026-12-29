@@ -204,6 +204,15 @@
     "tests": ["StorageUsageTests", "DevSupportTests", "PulsePackageTests", "PulseUITests/PulseUITests/testStorageMenu"],
     "guide": "Packages/Platform/DevSupport/README.md#Хранилище"
   },
+  "EntityStore": {
+    "title": "Хранилище сущностей и защита от устаревших данных",
+    "aliases": ["entities", "сущности", "tombstone"],
+    "flow": "Один EntityStore на сессию и тип. apply принимает возрастающие версии по ID, включая удаления. stream выдаёт последний снимок или отдельное значение. invalidate очищает и закрывает экземпляр.",
+    "read": [
+      "Sources/EntityStoreAPI/EntityStoring.swift",
+      "Sources/EntityStoreImpl/EntityStore.swift"
+    ]
+  },
   "UI": {
     "title": "Сквозные UI-тесты, идентификаторы и изоляция",
     "aliases": ["uitests", "xcuitest", "a11y", "доступность"],
@@ -218,15 +227,14 @@
   "Build": {
     "title": "Xcode-проект, подключение пакетов и схема",
     "aliases": ["xcode", "package", "scheme", "сборка", "пакет"],
-    "flow": "Pulse зависит только от продукта PulsePackage. Новому пакету нужны манифест, каталог в группе Platform, TestableReference в общей схеме и маршрут. Сверь код с картой через Scripts/agent.py review. На Mac выполни make agent-check, make build, make test и make release-check. В CI работает make agent-audit.",
+    "flow": "Pulse зависит только от PulsePackage. Автономные пакеты, включая EntityStore, проверяются общей схемой. Новому пакету нужны манифест, группа Platform, TestableReference и маршрут. Выполни review, make agent-check, make build, make test и make release-check. В CI работает make agent-audit.",
     "read": [
       "Makefile",
       "Config/App.xcconfig",
       "Config/Info.plist",
       "Pulse.xcodeproj/project.pbxproj#packageReferences =",
       "Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme#<Testables>",
-      "PulsePackage/Package.swift",
-      "Packages/Platform/StorageUsage/Package.swift"
+      "PulsePackage/Package.swift"
     ],
     "tests": []
   },

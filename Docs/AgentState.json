@@ -8,8 +8,8 @@
     "source": "2121981bab69742d19a060cd"
   },
   "Build": {
-    "guide": "0b0b31bf878058c8a2b74099",
-    "source": "e842f8ebb66cb4fe157bbf72"
+    "guide": "dad84b8e984f941eaab76bc2",
+    "source": "57780ad7335a8efe3b1526ab"
   },
   "CacheMenu": {
     "guide": "911e02afe9e36be35796dd17",
@@ -26,6 +26,10 @@
   "Diagnostics": {
     "guide": "e7fb4ad4b24ed6e11b070240",
     "source": "67f0e792e683479b6a0498eb"
+  },
+  "EntityStore": {
+    "guide": "2ee9805b25dc1d2a35353db6",
+    "source": "81056a99a283a8ba11f894d4"
   },
   "Files": {
     "guide": "7a2dee3c3480551d5e64ad57",

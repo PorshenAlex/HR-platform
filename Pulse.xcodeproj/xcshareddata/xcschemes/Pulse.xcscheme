@@ -121,6 +121,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "EntityStoreTests"
+               BuildableName = "EntityStoreTests"
+               BlueprintName = "EntityStoreTests"
+               ReferencedContainer = "container:Packages/Platform/EntityStore">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "StorageUsageTests"
                BuildableName = "StorageUsageTests"
                BlueprintName = "StorageUsageTests"
