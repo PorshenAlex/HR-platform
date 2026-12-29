@@ -6,6 +6,7 @@ import UIKit
 import DevSupportAPI
 import DevSupportImpl
 import DiagnosticsAPI
+import RemoteConfigAPI
 #endif
 
 @MainActor
@@ -16,8 +17,13 @@ final class Platform: PulseScene {
     #if DEBUG
     let debug: any DebugConfiguring
     let journal: any LoginJournal
+    let config: (any ConfigEditing)?
 
-    init(authorization: any Authorizing, debug: any DebugConfiguring, journal: any LoginJournal) {
+    init(
+        authorization: any Authorizing, debug: any DebugConfiguring,
+        journal: any LoginJournal, config: (any ConfigEditing)? = nil
+    ) {
+        self.config = config
         self.authorization = authorization
         self.debug = debug
         self.journal = journal

@@ -9,6 +9,7 @@ import StorageKitImpl
 #if DEBUG
 import DevSupportAPI
 import DevSupportImpl
+import RemoteConfigImpl
 #endif
 
 @MainActor
@@ -27,7 +28,17 @@ public enum AppComposition {
             case .update: return .updateRequired
             }
         }
-        return Platform(authorization: authorization, debug: debug, journal: journal)
+        let config = RemoteConfig(
+            defaults: [
+                "demo.showMessage": .bool(false),
+                "demo.message": .string("Пример сообщения"),
+                "demo.lines": .number(2),
+                "demo.tags": .array([.string("iOS"), .string("SwiftUI")]),
+                "demo.details": .object(["title": .string("Пример")])
+            ],
+            scope: "demo", storage: preferences
+        )
+        return Platform(authorization: authorization, debug: debug, journal: journal, config: config)
         #else
         return Platform(authorization: DemoAuthorization.make(reporting: reporting))
         #endif

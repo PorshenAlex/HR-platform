@@ -4,6 +4,7 @@ import DesignSystemAPI
 import DesignSystemImpl
 import DevSupportAPI
 import DiagnosticsAPI
+import RemoteConfigAPI
 import SwiftUI
 import UIKit
 
@@ -24,9 +25,14 @@ public struct DebugMenuPresenter: ViewModifier {
     private let authorization: any Authorizing
     private let configuration: any DebugConfiguring
     private let journal: any LoginJournal
+    private let config: (any ConfigEditing)?
     @State private var presented = false
 
-    public init(authorization: any Authorizing, configuration: any DebugConfiguring, journal: any LoginJournal) {
+    public init(
+        authorization: any Authorizing, configuration: any DebugConfiguring,
+        journal: any LoginJournal, config: (any ConfigEditing)? = nil
+    ) {
+        self.config = config
         self.authorization = authorization
         self.configuration = configuration
         self.journal = journal
@@ -45,7 +51,7 @@ public struct DebugMenuPresenter: ViewModifier {
                 presented = true
             }
             .sheet(isPresented: $presented) {
-                DebugMenu(authorization: authorization, configuration: configuration, journal: journal)
+                DebugMenu(authorization: authorization, configuration: configuration, journal: journal, config: config)
             }
             .preferredColorScheme(configuration.settings.appearance.colorScheme)
     }
@@ -67,6 +73,8 @@ private struct DebugMenu: View {
     private let authorization: any Authorizing
     private let configuration: any DebugConfiguring
     private let journal: any LoginJournal
+    private let config: (any ConfigEditing)?
+    @State private var overrides: ConfigValues
     @State private var draft: DebugSettings
     @State private var logEnabled: Bool
     @State private var confirmation: Confirmation?
@@ -76,10 +84,15 @@ private struct DebugMenu: View {
         var id: Self { self }
     }
 
-    init(authorization: any Authorizing, configuration: any DebugConfiguring, journal: any LoginJournal) {
+    init(
+        authorization: any Authorizing, configuration: any DebugConfiguring,
+        journal: any LoginJournal, config: (any ConfigEditing)? = nil
+    ) {
+        self.config = config
         self.authorization = authorization
         self.configuration = configuration
         self.journal = journal
+        _overrides = State(initialValue: config?.overrides ?? [:])
         _draft = State(initialValue: configuration.settings)
         _logEnabled = State(initialValue: configuration.logEnabled)
     }
@@ -92,6 +105,16 @@ private struct DebugMenu: View {
                     simulation
                 }
                 appSettings
+                if let config {
+                    Section {
+                        NavigationLink {
+                            ConfigList(config: config, draft: $overrides)
+                        } label: {
+                            LabeledContent("Флаги функций", value: overrides.isEmpty ? "Авто" : "Локально · \(overrides.count)")
+                        }
+                        .accessibilityIdentifier("debug.flags")
+                    }
+                }
                 diagnostics
                 Section {
                     Button("Восстановить настройки", role: .destructive) { confirmation = .defaults }
@@ -202,6 +225,7 @@ private struct DebugMenu: View {
     }
 
     private func apply() {
+        config?.apply(overrides: overrides)
         configuration.apply(draft, logEnabled: logEnabled)
         dismiss()
     }
@@ -214,6 +238,7 @@ private struct DebugMenu: View {
                   primaryButton: .destructive(Text("Восстановить")) {
                       draft = DebugSettings()
                       logEnabled = false
+                      overrides = [:]
                   },
                   secondaryButton: .cancel(Text("Отмена")))
         case .session:

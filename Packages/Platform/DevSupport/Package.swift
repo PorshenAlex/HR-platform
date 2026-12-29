@@ -12,6 +12,7 @@ let package = Package(
         .package(path: "../Authorization"),
         .package(path: "../DesignSystem"),
         .package(path: "../Diagnostics"),
+        .package(path: "../RemoteConfig"),
         .package(path: "../StorageKit")
     ],
     targets: [
@@ -24,6 +25,7 @@ let package = Package(
                 .product(name: "DesignSystemAPI", package: "DesignSystem"),
                 .product(name: "DesignSystemImpl", package: "DesignSystem"),
                 .product(name: "DiagnosticsAPI", package: "Diagnostics"),
+                .product(name: "RemoteConfigAPI", package: "RemoteConfig"),
                 .product(name: "StorageKitAPI", package: "StorageKit")
             ]
         ),
@@ -31,6 +33,7 @@ let package = Package(
             name: "DevSupportTests",
             dependencies: [
                 "DevSupportAPI", "DevSupportImpl",
+                .product(name: "RemoteConfigAPI", package: "RemoteConfig"),
                 .product(name: "StorageKitImpl", package: "StorageKit")
             ]
         )

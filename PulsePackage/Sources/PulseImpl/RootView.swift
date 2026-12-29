@@ -5,6 +5,7 @@ import DesignSystemImpl
 import SwiftUI
 #if DEBUG
 import DevSupportImpl
+import RemoteConfigAPI
 #endif
 
 struct RootView: View {
@@ -14,7 +15,8 @@ struct RootView: View {
     var body: some View {
         #if DEBUG
         content.modifier(DebugMenuPresenter(
-            authorization: platform.authorization, configuration: platform.debug, journal: platform.journal
+            authorization: platform.authorization, configuration: platform.debug, journal: platform.journal,
+            config: platform.config
         ))
         #else
         content
@@ -29,6 +31,14 @@ struct RootView: View {
                     .pulseFont(.headline)
                     .foregroundStyle(theme.colors[.text(.secondary)])
                     .accessibilityIdentifier("session.mode")
+                #if DEBUG
+                if authorization.mode == .demo, let config = platform.config, config.isEnabled("demo.showMessage") {
+                    let lines = Int(min(10, max(1, config.number("demo.lines") ?? 2)))
+                    Text(config.string("demo.message") ?? "")
+                        .lineLimit(lines)
+                        .accessibilityIdentifier("demo.message")
+                }
+                #endif
                 PulseButtonView(.secondary(title: "Выйти", action: authorization.reset))
                     .accessibilityIdentifier("session.signOut")
             }

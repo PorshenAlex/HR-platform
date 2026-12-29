@@ -59,6 +59,33 @@ final class PulseUITests: XCTestCase {
             .withOffset(CGVector(dx: -32, dy: 0)).tap()
     }
 
+    func testConfigOverrideSurvivesRestartAndCanBeReset() {
+        let app = testApp()
+        app.launch()
+        openMenu(app)
+        app.buttons["debug.flags"].tap()
+        let flag = app.buttons["flags.demo.showMessage"]
+        XCTAssertTrue(flag.waitForExistence(timeout: 4))
+        if !flag.isHittable { app.swipeUp() }
+        flag.tap()
+        let toggle = app.switches["flags.toggle"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 4))
+        tapSwitch(toggle)
+        app.buttons["flags.save"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["debug.apply"].tap()
+        app.terminate()
+        app.launch()
+        signIn(app)
+        XCTAssertTrue(app.staticTexts["demo.message"].waitForExistence(timeout: 4))
+        openMenu(app)
+        app.buttons["debug.flags"].tap()
+        app.buttons["flags.reset"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["debug.apply"].tap()
+        XCTAssertTrue(app.staticTexts["demo.message"].waitForNonExistence(timeout: 4))
+    }
+
     func testDesignCatalogExposesValuesAndAccessState() {
         let app = testApp()
         app.launch()
