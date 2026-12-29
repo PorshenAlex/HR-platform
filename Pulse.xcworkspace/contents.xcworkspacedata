@@ -11,5 +11,6 @@
       <FileRef location="group:RemoteConfig"/>
       <FileRef location="group:FoundationKit"/>
       <FileRef location="group:NetworkKit"/>
+      <FileRef location="group:AppUpdate"/>
    </Group>
 </Workspace>
