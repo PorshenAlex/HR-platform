@@ -10,5 +10,6 @@
       <FileRef location="group:StorageKit"/>
       <FileRef location="group:RemoteConfig"/>
       <FileRef location="group:FoundationKit"/>
+      <FileRef location="group:NetworkKit"/>
    </Group>
 </Workspace>
