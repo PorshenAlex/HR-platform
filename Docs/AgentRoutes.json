@@ -130,13 +130,16 @@
   },
   "NetworkKit": {
     "title": "HTTP, адаптеры, декодирование и повторы GET",
-    "aliases": ["network", "http", "сеть", "запросы", "NetworkKitTestKit"],
-    "flow": "Endpoint → DefaultAPIClient → адаптеры по порядку → HTTPClient → декодер или NetworkError. RetryingAPIClient оборачивает только повторы GET. В тестах подставляй HTTPClient и RetrySleeper. Демо этот пакет не использует.",
+    "aliases": ["network", "http", "сеть", "запросы", "NetworkKitTestKit", "reachability", "NWPathMonitor", "транспорт"],
+    "flow": "DefaultAPIClient → адаптеры → HTTPClient. RetryingAPIClient повторяет GET. MeasuredHTTPClient измеряет попытки без адресов и тела. HeaderRedactor фильтрует заголовки. NetworkReachabilityMonitor сообщает изменения пути, не блокируя запросы. Демо работает офлайн.",
     "read": [
       "Sources/NetworkKitAPI/APIClient.swift",
       "Sources/NetworkKitImpl/DefaultAPIClient.swift#DefaultAPIClient",
       "Sources/NetworkKitImpl/RetryingAPIClient.swift",
-      "Sources/NetworkKitTestKit/Mocks.swift"
+      "Sources/NetworkKitTestKit/Mocks.swift",
+      "Sources/NetworkKitImpl/NetworkReachabilityMonitor.swift",
+      "Sources/NetworkKitImpl/MeasuredHTTPClient.swift",
+      "Sources/NetworkKitAPI/TransportMetric.swift"
     ]
   },
   "AppUpdate": {
