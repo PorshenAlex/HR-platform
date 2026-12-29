@@ -17,6 +17,7 @@ public final class InMemoryImageCache: ImageLoading {
         let task: Task<UIImage, Error>
     }
 
+    private let disk: (any ImageDiskCaching)?
     private let loader: Loader
     private let byteLimit: Int
     private let inputLimit: Int
@@ -26,7 +27,11 @@ public final class InMemoryImageCache: ImageLoading {
     private var warnings: Task<Void, Never>?
     public private(set) var totalBytes = 0
 
-    public init(byteLimit: Int = 16 * 1_024 * 1_024, inputLimit: Int = 10 * 1_024 * 1_024, loader: @escaping Loader) {
+    public init(
+        byteLimit: Int = 16 * 1_024 * 1_024, inputLimit: Int = 10 * 1_024 * 1_024,
+        disk: (any ImageDiskCaching)? = nil, loader: @escaping Loader
+    ) {
+        self.disk = disk
         self.byteLimit = max(0, byteLimit)
         self.inputLimit = max(0, inputLimit)
         self.loader = loader
@@ -58,13 +63,20 @@ public final class InMemoryImageCache: ImageLoading {
         if let existing = jobs[request] {
             job = existing
         } else {
-            job = Job(task: Task.detached(priority: .userInitiated) { [loader, inputLimit] in
+            job = Job(task: Task.detached(priority: .userInitiated) { [loader, inputLimit, disk] in
+                try Task.checkCancellation()
+                if let disk, let bytes = try? await disk.data(for: request, limit: inputLimit),
+                   let image = ImageDownsampling.decodeImage(data: bytes, maxPixelSize: request.maxPixelSize) {
+                    return image
+                }
                 try Task.checkCancellation()
                 let data = try await loader(request)
                 try Task.checkCancellation()
                 guard data.count <= inputLimit else { throw ImageLoadingError.oversized }
                 guard let image = ImageDownsampling.decodeImage(data: data, maxPixelSize: request.maxPixelSize)
                 else { throw ImageLoadingError.decoding }
+                try Task.checkCancellation()
+                try? await disk?.store(data, for: request)
                 return image
             })
             jobs[request] = job
@@ -86,6 +98,11 @@ public final class InMemoryImageCache: ImageLoading {
         jobs.removeAll()
         entries.removeAll()
         totalBytes = 0
+    }
+
+    public func clearAll() async throws {
+        clear()
+        try await disk?.clear()
     }
 
     private func store(_ image: UIImage, for request: ImageRequest) {

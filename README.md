@@ -31,7 +31,7 @@
 | [Platform_FoundationKit](Packages/Platform/FoundationKit/README.md) | `FoundationKitAPI` — типизированные идентификаторы и политика повторов | Функция `withRetry` в том же модуле |
 | [Platform_NetworkKit](Packages/Platform/NetworkKit/README.md) | `NetworkKitAPI` — описания запросов и контракты клиентов | `NetworkKitImpl` — URLSession, адаптеры и повторы GET |
 | [Platform_AppUpdate](Packages/Platform/AppUpdate/README.md) | `AppUpdateAPI` — версии и правила обновления | `AppUpdateImpl` — чтение правил из конфигурации |
-| [Platform_Files](Packages/Platform/Files/README.md) | `FilesAPI` — запросы изображений и интерфейс загрузки | `FilesImpl` — миниатюры и ограниченный кеш в памяти |
+| [Platform_Files](Packages/Platform/Files/README.md) | `FilesAPI` — запросы изображений и интерфейс загрузки | `FilesImpl` — миниатюры, кеш в памяти и на диске |
 | [Platform_MetricsKit](Packages/Platform/MetricsKit/README.md) | `MetricsKitAPI` — событие, очередь и приёмник | `MetricsKitImpl` — накопление, разбиение на пакеты и повторы |
 | [Platform_Observation](Packages/Platform/Observation/README.md) | `ObservationAPI` — правила ротации и интерфейс экспорта | `ObservationImpl` — локальная упаковка JSONL в ZIP |
 

@@ -155,13 +155,14 @@
   },
   "Files": {
     "title": "Загрузка, уменьшение и кеш изображений",
-    "aliases": ["image", "images", "thumbnail", "фото", "изображения", "FilesTestKit"],
-    "flow": "Владелец сессии передаёт источник байтов. InMemoryImageCache объединяет загрузки по ключу с размером, ImageIO уменьшает изображение, декодированные данные ограничены по памяти. При выходе вызывай clear. В демо не подключён.",
+    "aliases": ["image", "images", "thumbnail", "фото", "изображения", "FilesTestKit", "diskcache", "кеш"],
+    "flow": "InMemoryImageCache объединяет загрузки по id и размеру, читает память → необязательный ImageDiskCache → loader. Диск изолирован по scope, применяет TTL и лимит байтов. ImageIO уменьшает изображение. clear освобождает память, при выходе вызывай clearAll.",
     "read": [
       "Sources/FilesAPI/ImageLoading.swift",
       "Sources/FilesImpl/InMemoryImageCache.swift#func image(for",
       "Sources/FilesImpl/ImageDownsampling.swift",
-      "Sources/FilesTestKit/Mocks.swift"
+      "Sources/FilesTestKit/Mocks.swift",
+      "Sources/FilesImpl/ImageDiskCache.swift"
     ]
   },
   "TestKit": {
