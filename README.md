@@ -79,6 +79,8 @@ let authorization = AuthorizationCoordinator(
 
 Короткие правила проекта находятся в [AGENTS.md](AGENTS.md). Из корня выполните `Scripts/agent.py list`, затем `Scripts/agent.py context ff` для примера со сквозным сценарием. [Команды, выбор тестов и обновление карты](Docs/Agents.md).
 
+При изменении функциональности агент [сверяет описания с кодом](Docs/Agents.md#сверка-после-изменений) в той же задаче. `Scripts/agent.py review` показывает темы, которые требуют проверки. Для локальной проверки используйте `make agent-check`, для проверки без Xcode — `make agent-audit`.
+
 ## Проверки
 
 ```sh

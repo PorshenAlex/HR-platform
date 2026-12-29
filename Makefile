@@ -4,7 +4,7 @@ PHONE ?= platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5
 PAD ?= platform=iOS Simulator,name=iPad Pro 11-inch (M4),OS=17.5
 SIMULATORS = -destination '$(PHONE)' -destination '$(PAD)' -parallel-testing-enabled NO
 
-.PHONY: build test release-check agent-check
+.PHONY: build test release-check agent-check agent-audit
 build:
 	$(XCODE) -destination 'generic/platform=iOS Simulator' build
 
@@ -17,3 +17,7 @@ release-check:
 agent-check:
 	@python3 Scripts/test_agent.py
 	@Scripts/agent.py check
+
+agent-audit:
+	@python3 Scripts/test_agent.py
+	@Scripts/agent.py check --portable

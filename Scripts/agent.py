@@ -10,8 +10,9 @@ import subprocess
 import sys
 import tempfile
 
-from agent_checks import check, dependencies
-from agent_context import PROJECT, ROOT, ROUTES, changed, context, output, select, tests
+from agent_checks import check, check_routes, dependencies
+from agent_context import MAX_CONTEXT, PROJECT, ROOT, ROUTES, changed, context, output, select, tests
+from agent_review import review, stale_topics
 
 
 def test_plan(selected, graph=None):
@@ -98,7 +99,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="Темы и пакеты")
-    commands.add_parser("check", help="Проверка карты, архитектуры и схемы")
+    audit = commands.add_parser("check", help="Проверка карты, архитектуры и схемы")
+    audit.add_argument("--portable", action="store_true", help="Без SwiftPM и plutil")
+    record = commands.add_parser("review", help="Найти устаревшие темы или зафиксировать сверку указанных тем")
+    record.add_argument("topics", nargs="*", metavar="TOPIC")
+    record.add_argument("--unchanged", metavar="REASON", help="Почему описание одной темы остаётся верным")
     scope = argparse.ArgumentParser(add_help=False)
     scope.add_argument("topics", nargs="*", metavar="TOPIC")
     scope.add_argument("--changed", action="store_true", help="Изменения относительно HEAD и новые файлы")
@@ -113,10 +118,20 @@ def main():
         for name, route in ROUTES.items():
             print(f"{name:14} {route['title']}")
     elif args.command == "check":
-        check()
+        check(portable=args.portable)
+    elif args.command == "review":
+        check_routes(portable=True)
+        review(args.topics, args.unchanged)
+        if not args.topics:
+            print("OK · Все темы сверены")
     else:
         selected = select(args.topics, changed() if args.changed else None)
         if args.command == "context":
+            if len(selected) <= MAX_CONTEXT:
+                stale = stale_topics(selected)
+                if stale:
+                    print("Сначала сверь с кодом: " + ", ".join(stale) + ". См. Scripts/agent.py review.",
+                          file=sys.stderr)
             context(selected, dependencies() if args.deps else None)
             return
         filters = test_plan(selected, dependencies() if args.affected else None)

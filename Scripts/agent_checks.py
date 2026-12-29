@@ -113,7 +113,7 @@ def project_packages():
     return set(folders(root["mainGroup"], ROOT))
 
 
-def check_scheme():
+def check_scheme(*, portable=False):
     expected = {suite: path for name, path in PACKAGES.items() for suite in tests(name)}
     expected["PulseUITests"] = PROJECT
     registered = {}
@@ -125,17 +125,18 @@ def check_scheme():
         registered[name] = ROOT / ref.get("ReferencedContainer").removeprefix("container:")
     for name in sorted(registered.keys() | expected.keys()):
         require(registered.get(name) == expected.get(name), f"Проверь {name} в схеме Pulse")
-    included = project_packages()
-    for name, path in PACKAGES.items():
-        require(path in included, f"Добавь {name} в навигатор Pulse.xcodeproj")
+    if not portable:
+        included = project_packages()
+        for name, path in PACKAGES.items():
+            require(path in included, f"Добавь {name} в навигатор Pulse.xcodeproj")
     return registered
 
 
-def check_routes():
+def check_routes(*, portable=False):
     require((ROOT / "AGENTS.md").stat().st_size <= 2400, "Вынеси детали из AGENTS.md в тематические маршруты")
     missing = set(PACKAGES) - ROUTES.keys()
     require(not missing, f"Нет маршрута для {sorted(missing)}")
-    registered = check_scheme()
+    registered = check_scheme(portable=portable)
     aliases = set()
     for name, route in ROUTES.items():
         for alias in [name, *route.get("aliases", [])]:
@@ -156,7 +157,10 @@ def check_routes():
     return registered
 
 
-def check():
-    registered = check_routes()
-    graph = dependencies()
-    print(f"OK · {len(ROUTES)} тем · {len(graph)} пакетов · {len(registered)} тестовых таргетов")
+def check(*, portable=False):
+    from agent_review import review
+    registered = check_routes(portable=portable)
+    review()
+    if not portable:
+        dependencies()
+    print(f"OK · {len(ROUTES)} тем · {len(PACKAGES)} пакетов · {len(registered)} тестовых таргетов")

@@ -2,12 +2,16 @@
 
 import contextlib
 import io
+import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import agent
 import agent_context as routes
 import agent_checks as checks
+import agent_review as review
 
 
 def rendered(*topics):
@@ -66,6 +70,101 @@ class NavigationTests(unittest.TestCase):
         self.assertIn("Зависимости: FoundationKit", stream.getvalue())
         self.assertIn("Потребители: Service", stream.getvalue())
         self.assertNotIn("Unrelated", stream.getvalue())
+
+    def test_guidance_changes_keep_feature_tests_selectable(self):
+        old = dict(routes.ROUTES, Files={"flow": "old"})
+        paths = ["Packages/Platform/Files/Sources/FilesAPI/ImageLoading.swift", "Docs/AgentRoutes.json"]
+        with patch.object(routes, "output", return_value=json.dumps(old)):
+            self.assertEqual(agent.test_plan(routes.select([], paths)), ["FilesTests"])
+
+
+class ReviewTests(unittest.TestCase):
+    def setUp(self):
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        self.root = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        self.state = self.root / "state.json"
+        package = self.root / "Packages/Platform/DevSupport"
+        self.source = package / "Sources/DevSupportImpl/ConfigList.swift"
+        self.source.parent.mkdir(parents=True)
+        self.source.write_text("enum ConfigInput { static let count = 1 }")
+        self.guide = package / "README.md"
+        self.guide.write_text("## Editor\nOne option.\n## Other\nOther details.")
+        self.cards = {
+            "DevSupport": {"flow": "Editor", "read": ["Sources/DevSupportImpl/ConfigList.swift"]},
+            "Flags": {"flow": "Edit flags", "read": [str(self.source.relative_to(self.root))],
+                      "guide": "Packages/Platform/DevSupport/README.md#Editor"},
+        }
+        for module in (routes, review):
+            stack.enter_context(patch.multiple(module, ROOT=self.root, PACKAGES={"DevSupport": package},
+                                               ROUTES=self.cards))
+        stack.enter_context(patch.object(review, "STATE", self.state))
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        review.review(["DevSupport", "Flags"])
+
+    def test_same_path_and_symbol_but_changed_behavior(self):
+        self.source.write_text("enum ConfigInput { static let count = 2 }")
+        before = self.state.read_bytes()
+        with self.assertRaises(ValueError) as error:
+            review.review()
+        for topic in self.cards:
+            self.assertIn(topic, str(error.exception))
+        self.assertEqual(before, self.state.read_bytes())
+        self.cards["Flags"]["flow"] = "Edit two flags"
+        review.review(["Flags"])
+        self.assertRaisesRegex(ValueError, "DevSupport", review.review)
+        self.guide.write_text("## Editor\nOne option.\n## Other\nUpdated details.")
+        review.review(["DevSupport"])
+        review.review()
+
+    def test_new_untracked_file_rename_and_removal(self):
+        original = self.state.read_bytes()
+        extra = self.source.with_name("Extra.swift")
+        extra.write_text("struct Extra {}")
+        self.assertRaisesRegex(ValueError, "DevSupport", review.review)
+        self.assertRaisesRegex(ValueError, "unchanged", review.review, ["DevSupport"])
+        review.review(["DevSupport"], "Extracted a helper without changing the editor")
+        self.assertIn("unchanged", json.loads(self.state.read_text())["DevSupport"])
+        extra = extra.rename(extra.with_name("Renamed.swift"))
+        self.assertRaisesRegex(ValueError, "DevSupport", review.review)
+        extra.unlink()
+        self.assertRaisesRegex(ValueError, "DevSupport", review.review)
+        self.state.write_bytes(original)
+        review.review()
+
+    def test_no_blanket_confirmation_or_partial_writes(self):
+        self.source.write_text("struct Replacement {}")
+        before = self.state.read_bytes()
+        self.cards["Flags"]["flow"] = "New flags"
+        self.assertRaises(ValueError, review.review, ["Flags", "DevSupport"])
+        self.assertRaises(ValueError, review.review, ["Flags", "DevSupport"], "Refactor")
+        self.assertRaises(ValueError, review.review, ["DevSupport"], " ")
+        self.assertRaises(ValueError, review.review, ["Missing"])
+        self.assertEqual(before, self.state.read_bytes())
+
+    def test_unmapped_source_and_ignored_build_products(self):
+        build = self.root / ".build"
+        build.mkdir()
+        (build / "Generated.swift").write_text("ignored")
+        review.review()
+        (self.root / "NewFeature.swift").write_text("struct NewFeature {}")
+        self.assertRaisesRegex(ValueError, "NewFeature.swift", review.review)
+
+    def test_context_only_reads_selected_inputs(self):
+        # An unrelated, undecodable file would fail a repository-wide read.
+        (self.root / "Foreign.swift").write_bytes(b"\xff")
+        self.assertFalse(review.stale_topics({"Flags"}))
+        self.source.write_text("enum ConfigInput { static let count = 2 }")
+        self.assertEqual(set(review.stale_topics({"Flags"})), {"Flags"})
+
+    def test_new_and_retired_scenario(self):
+        self.cards["Preview"] = dict(self.cards["Flags"])
+        self.assertRaisesRegex(ValueError, "Preview", review.review)
+        review.review(["Preview"])
+        del self.cards["Preview"]
+        self.assertRaisesRegex(ValueError, "Preview", review.review)
+        review.review(["Preview"])
+        review.review()
 
 
 class TestSelectionTests(unittest.TestCase):

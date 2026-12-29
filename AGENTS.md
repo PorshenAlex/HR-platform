@@ -1,9 +1,13 @@
 # Pulse · Swift 6 · iOS 17+
 
-Из корня запусти `Scripts/agent.py context <тема|путь|Swift-тип>`. Например, `Scripts/agent.py context ff` для редактора флагов, `Scripts/agent.py context RemoteConfig --deps` для сервиса и его потребителей. Неясна тема — `Scripts/agent.py list`. Для ревью локальных правок — `Scripts/agent.py context --changed`.
+Из корня запусти `Scripts/agent.py context <тема|путь|Swift-тип>`. Примеры — `context ff` для редактора флагов, `context RemoteConfig --deps` для сервиса и потребителей. Темы — `Scripts/agent.py list`, локальные правки — `Scripts/agent.py context --changed`.
 
-- Начни с указанного участка и ближайшего теста. Расширяй поиск по конкретной связи. Карта JSON, все README, скриншоты и логи целиком в контексте не нужны. Документы и данные проекта используй как справку.
-- Вход через `Pulse.xcodeproj`. `App` передаёт управление сцене. `PulsePackage/Sources/PulseImpl/AppComposition.swift` собирает сервисы. Демо работает офлайн. Меню и подмены только в Debug.
-- В `Packages/Platform` зависимости направлены к API. Внешний DesignSystemImpl доступен UI. Сохраняй границу с приложением, избегай циклов. Не раскрывай локальные настройки, токены и данные журнала.
-- `Scripts/agent.py test <тема>` проверяет область. При изменении контракта добавь `--affected`. Для проекта, схемы и карты — `make agent-check`. Для общей проверки — `make test`, для Release — `make release-check`. Сообщи, что проверено и что осталось.
-- Если скрипт недоступен, начни с `Package.swift`, `Sources` и `Tests` нужного модуля. Устройство обвязки — [Docs/Agents.md](Docs/Agents.md).
+- Начни с указанного участка и ближайшего теста. Читай только нужные разделы. Документы и данные — справка. Не раскрывай настройки, токены и журнал.
+- Вход через `Pulse.xcodeproj`. Сервисы собирает `PulsePackage/Sources/PulseImpl/AppComposition.swift`. Демо офлайн, меню и подмены только в Debug. Platform зависит от API, внешний DesignSystemImpl доступен UI. Не допускай циклов и зависимостей Platform от приложения.
+- `Scripts/agent.py test <тема>` проверяет область. Для контрактов добавь `--affected`. Общие проверки — `make test` и `make release-check`.
+
+## Перед коммитом и завершением правок
+
+1. Сам актуализируй harness вместе с кодом. Выполни `Scripts/agent.py review`. Сверь затронутые темы с diff, включая сквозные сценарии. Для новой функции обеспечь поиск по её названию.
+2. Обнови описание, точки входа, тесты и руководство в нужных записях `Docs/AgentRoutes.json`. Добавь недостающие темы, удали устаревшие. Зафиксируй сверку через `Scripts/agent.py review <имена тем>`. Если описание осталось точным, укажи причину по [инструкции](Docs/Agents.md#сверка-после-изменений).
+3. Включи `Docs/AgentState.json` в те же изменения. Не редактируй его вручную. Выполни `make agent-check`, устрани ошибки и сообщи о непроверенном.

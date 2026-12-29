@@ -163,10 +163,11 @@
   "Build": {
     "title": "Xcode-проект, подключение пакетов и схема",
     "aliases": ["xcode", "package", "scheme", "сборка", "пакет"],
-    "flow": "Pulse зависит только от продукта PulsePackage. Каталоги локальных пакетов в навигаторе позволяют запускать тесты общей схемой. Новому пакету нужны манифест, ссылка в группе Platform, TestableReference и маршрут. После правок проверь make agent-check, make build, make test и make release-check.",
+    "flow": "Pulse зависит только от продукта PulsePackage. Новому пакету нужны манифест, каталог в группе Platform, TestableReference в общей схеме и маршрут. Сверь код с картой через Scripts/agent.py review. На Mac выполни make agent-check, make build, make test и make release-check. В CI работает make agent-audit.",
     "read": [
       "Makefile",
       "Config/App.xcconfig",
+      "Config/Info.plist",
       "Pulse.xcodeproj/project.pbxproj#packageReferences =",
       "Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme#<Testables>",
       "PulsePackage/Package.swift"
@@ -183,8 +184,8 @@
   "Harness": {
     "title": "Маршруты агентов и проверки архитектуры",
     "aliases": ["agent", "agents", "агенты", "контекст"],
-    "flow": "AGENTS.md задаёт общий минимум. Скрипт выбирает записи из Docs/AgentRoutes.json и находит строки в исходниках. Проверка сопоставляет карту с манифестами, схемой и проектом. После правок выполни make agent-check.",
-    "read": ["Docs/Agents.md", "Scripts/agent.py", "Scripts/agent_context.py", "Scripts/agent_checks.py", "Scripts/test_agent.py"],
+    "flow": "AGENTS.md задаёт порядок работы. context предупреждает о расхождении выбранных тем с кодом. review сверяет все темы с Docs/AgentState.json. Обнови маршруты или руководства, запиши сверку имён через review и выполни make agent-check. В CI карта проверяется без Xcode.",
+    "read": ["AGENTS.md", "Docs/Agents.md#Сверка после изменений", "Scripts/agent.py", "Scripts/agent_context.py", "Scripts/agent_review.py", "Scripts/agent_checks.py", "Scripts/test_agent.py", ".github/workflows/agent-harness.yml"],
     "tests": []
   }
 }

@@ -31,12 +31,17 @@ def guide(name):
         return str((PACKAGES[name] / "README.md").relative_to(ROOT))
 
 
-def location(name, ref):
-    """Resolve anchors at read time. Never print file contents."""
+def reference(name, ref):
     path, _, anchor = ref.partition("#")
     base = PACKAGES[name] if path.startswith(("Sources/", "Tests/")) else ROOT
     file = (base / path).resolve()
-    relative = file.relative_to(ROOT)
+    return file.relative_to(ROOT), anchor
+
+
+def location(name, ref):
+    """Resolve anchors at read time. Never print file contents."""
+    relative, anchor = reference(name, ref)
+    file = ROOT / relative
     if not file.is_file():
         raise ValueError(f"{name}: файл не найден — {relative}")
     if not anchor:
@@ -66,7 +71,8 @@ def owner(path):
         return "Build"
     if path == "Scripts/diagnostics.py":
         return "Diagnostics"
-    if parts[0] in ("Scripts", "AGENTS.md", "CLAUDE.md", ".gitignore") or path.startswith("Docs/Agent"):
+    if (parts[0] in ("Scripts", "AGENTS.md", "CLAUDE.md", ".gitignore") or path.startswith("Docs/Agent")
+            or path == ".github/workflows/agent-harness.yml"):
         return "Harness"
     if path == "Docs/DesignSystem.md":
         return "DesignSystem"
@@ -77,7 +83,7 @@ def owner(path):
 def changed():
     tracked = output("git", "diff", "--name-only", "-z", "--no-renames", "HEAD", "--")
     untracked = output("git", "ls-files", "-z", "--others", "--exclude-standard")
-    return sorted(set((tracked + untracked).split("\0")) - {""})
+    return sorted(set((tracked + untracked).split("\0")) - {"", "Docs/AgentState.json"})
 
 
 def resolve(query):
@@ -139,6 +145,15 @@ def select(queries, paths=None):
     selected = {}
     ignored = 0
     for path in paths:
+        if path == "Docs/AgentRoutes.json":
+            # Keep feature changes testable after editing their guidance.
+            previous = json.loads(output("git", "show", "HEAD:" + path))
+            for name, route in ROUTES.items():
+                if previous.get(name) != route:
+                    selected[name] = None
+            if previous.keys() - ROUTES.keys():
+                selected["Harness"] = None
+            continue
         name = owner(path)
         if name not in ROUTES:
             ignored += 1
