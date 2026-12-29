@@ -1,4 +1,5 @@
 import AuthorizationAPI
+import NavigationKitImpl
 import PulseAPI
 import SwiftUI
 import UIKit
@@ -10,8 +11,20 @@ import RemoteConfigAPI
 import StorageUsageAPI
 #endif
 
+enum AppRoute: Hashable, Sendable {
+    case about
+}
+
 @MainActor
 final class Platform: PulseScene {
+    let router: Router<AppRoute> = {
+        let router = Router<AppRoute>()
+        router.register(scheme: "pulse-demo", host: "about") { link in
+            guard link.path.isEmpty, link.parameters.isEmpty else { return nil }
+            return [.about]
+        }
+        return router
+    }()
     let authorization: any Authorizing
     private var backgrounded: ContinuousClock.Instant?
 
@@ -49,7 +62,9 @@ final class Platform: PulseScene {
     }
 
     func handle(_ url: URL) -> Bool {
-        authorization.handle(url)
+        if authorization.handle(url) { return true }
+        guard case .signedIn = authorization.state else { return false }
+        return router.open(url)
     }
 
     func didEnterBackground() {
@@ -65,7 +80,9 @@ final class Platform: PulseScene {
         #endif
         guard let backgrounded, backgrounded.duration(to: .now) >= .seconds(delay) else { return }
         switch authorization.state {
-        case .signedIn, .verifying: authorization.reset()
+        case .signedIn, .verifying:
+            router.reset()
+            authorization.reset()
         default: break
         }
     }

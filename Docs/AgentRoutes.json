@@ -2,13 +2,14 @@
   "PulsePackage": {
     "title": "Сцена, сборка зависимостей и жизненный цикл сессии",
     "aliases": ["app", "scene", "session", "composition", "deeplink", "сессия", "фон"],
-    "flow": "SceneDelegate создаёт отдельный PulseScene. AppComposition выбирает сервисы, Platform открывает RootView и передаёт URL авторизации. При возврате из фона сбрасываются signedIn и verifying по истечении задержки (600 с в Release).",
+    "flow": "На сцену создаются Platform и Router. Сначала URL получает авторизация, затем для signedIn работает AppRoute. Выход и тайм-аут в фоне очищают путь. Тайм-аут сбрасывает signedIn и verifying (600 с в Release).",
     "read": [
       "App/PulseApp.swift#class SceneDelegate",
       "PulsePackage/Sources/PulseImpl/AppComposition.swift#func makePlatform",
       "PulsePackage/Sources/PulseImpl/Platform.swift#func willEnterForeground",
       "PulsePackage/Sources/PulseImpl/RootView.swift#private var content",
-      "PulsePackage/Sources/PulseImpl/AppComposition.swift#static let cacheUsage"
+      "PulsePackage/Sources/PulseImpl/AppComposition.swift#static let cacheUsage",
+      "PulsePackage/Sources/PulseImpl/Platform.swift#func handle"
     ]
   },
   "Authorization": {
@@ -63,7 +64,7 @@
   "Flags": {
     "title": "Локальные feature flags и редактор JSON",
     "aliases": ["ff", "featureflags", "overrides", "флаги", "флаг", "подмены", "ConfigInput"],
-    "flow": "В Debug меню хранит черновик до «Готово». ConfigInput проверяет тип, ConfigSchema ограничивает варианты и объясняет блокировку предком. ConfigEditing.apply сохраняет подмены для scope. Очистка кеша Files на флаги не влияет.",
+    "flow": "ConfigInput проверяет тип, ConfigSchema ограничивает варианты и объясняет блокировку предком. После «Готово» ConfigEditing.apply сохраняет подмены для scope. RootView показывает demo.message на корневом экране сессии. Очистка кеша Files на флаги не влияет.",
     "read": [
       "PulsePackage/Sources/PulseImpl/AppComposition.swift#let config = RemoteConfig",
       "Packages/Platform/DevSupport/Sources/DevSupportImpl/ConfigList.swift#enum ConfigInput",
@@ -213,6 +214,28 @@
       "Sources/EntityStoreImpl/EntityStore.swift"
     ]
   },
+  "NavigationKit": {
+    "title": "Навигация и разбор ссылок",
+    "aliases": ["navigation", "router", "маршруты", "навигация", "диплинк"],
+    "flow": "Router хранит типизированный путь на MainActor. DeepLink разбирает URL, обработчики по схеме и хосту возвращают новый путь. В приложении сначала обрабатываются ссылки авторизации. Реестр экранов находится в RootView.",
+    "read": [
+      "Sources/NavigationKitAPI/Navigation.swift",
+      "Sources/NavigationKitImpl/Router.swift",
+      "PulsePackage/Sources/PulseImpl/Platform.swift#enum AppRoute",
+      "PulsePackage/Sources/PulseImpl/RootView.swift#navigationDestination"
+    ]
+  },
+  "AppNavigation": {
+    "title": "Сквозная проверка навигации",
+    "aliases": ["about", "session.about"],
+    "flow": "Проверьте авторизацию, разбор URL и переход на экран «О приложении» после входа.",
+    "read": [
+      "PulsePackage/Sources/PulseImpl/Platform.swift#func handle",
+      "PulsePackage/Sources/PulseImpl/RootView.swift#navigationDestination"
+    ],
+    "tests": ["NavigationKitTests", "PulsePackageTests", "PulseUITests/PulseUITests/testAboutNavigation"],
+    "guide": "README.md#Навигация"
+  },
   "UI": {
     "title": "Сквозные UI-тесты, идентификаторы и изоляция",
     "aliases": ["uitests", "xcuitest", "a11y", "доступность"],
@@ -220,14 +243,15 @@
     "read": [
       "PulseUITests/PulseUITests.swift#func testApp",
       "PulsePackage/Sources/PulseImpl/AppComposition.swift#PULSE_UI_TEST_ID",
-      "PulseUITests/PulseUITests.swift#func testStorageMenu"
+      "PulseUITests/PulseUITests.swift#func testStorageMenu",
+      "PulseUITests/PulseUITests.swift#func testAboutNavigation"
     ],
     "tests": ["PulseUITests"]
   },
   "Build": {
     "title": "Xcode-проект, подключение пакетов и схема",
     "aliases": ["xcode", "package", "scheme", "сборка", "пакет"],
-    "flow": "Pulse зависит только от PulsePackage. Автономные пакеты, включая EntityStore, проверяются общей схемой. Новому пакету нужны манифест, группа Platform, TestableReference и маршрут. Выполни review, make agent-check, make build, make test и make release-check. В CI работает make agent-audit.",
+    "flow": "Pulse зависит только от PulsePackage. Схема pulse-demo зарегистрирована в Info.plist. Новому пакету нужны манифест, группа Platform, TestableReference и маршрут. Выполни review, make agent-check, make build, make test и make release-check. В CI работает make agent-audit.",
     "read": [
       "Makefile",
       "Config/App.xcconfig",
@@ -241,7 +265,7 @@
   "Product": {
     "title": "Планы MVP, экраны и границы демо",
     "aliases": ["mvp", "roadmap", "планы", "экраны"],
-    "flow": "Docs/MVP.md описывает планы. Текущее поведение сверяй с RootView и AppComposition. Доступны офлайн-вход, демосессия и в Debug просмотр размера кеша. Подключение корпоративных сервисов требует отдельной постановки.",
+    "flow": "Docs/MVP.md описывает планы. Текущее поведение сверяй с RootView и AppComposition. Доступны офлайн-вход, демосессия, экран «О приложении» и в Debug просмотр размера кеша. Корпоративные сервисы не подключены.",
     "read": [
       "Docs/MVP.md#Контракты трёх экранов",
       "PulsePackage/Sources/PulseImpl/RootView.swift"

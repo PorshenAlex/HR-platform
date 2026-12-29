@@ -1,4 +1,8 @@
 {
+  "AppNavigation": {
+    "guide": "e796f8150d604b4bd30d86e0",
+    "source": "2f2fdde766d03d7e6b2d86f5"
+  },
   "AppUpdate": {
     "guide": "b7029aa7433651052567cc06",
     "source": "67916eadbbaed2a8b224fac7"
@@ -8,8 +12,8 @@
     "source": "2121981bab69742d19a060cd"
   },
   "Build": {
-    "guide": "dad84b8e984f941eaab76bc2",
-    "source": "57780ad7335a8efe3b1526ab"
+    "guide": "326e7dcac6b60ae0322257ad",
+    "source": "9c6ff56764621ca4fa4068fc"
   },
   "CacheMenu": {
     "guide": "911e02afe9e36be35796dd17",
@@ -36,8 +40,8 @@
     "source": "18161002894cb0f0cbe0453f"
   },
   "Flags": {
-    "guide": "a8014207f894e02c7ec8a37d",
-    "source": "4cbd1ee90b53cb716da4f607"
+    "guide": "4f293a5ee146d980da312b2f",
+    "source": "df73497021d421f739e951b7"
   },
   "FoundationKit": {
     "guide": "a5dc0f4dd0e615ae5af099c7",
@@ -51,6 +55,10 @@
     "guide": "beac6f883519cec869987691",
     "source": "acfdce7d5cd9f149abd7481a"
   },
+  "NavigationKit": {
+    "guide": "2efed9a63f0f556192412563",
+    "source": "ac18c25ec65345677c9d34fc"
+  },
   "NetworkKit": {
     "guide": "78a7af184525073a69c822aa",
     "source": "549f708ddae06020567133bf"
@@ -60,12 +68,12 @@
     "source": "7b788712d1d649dbe3e1b777"
   },
   "Product": {
-    "guide": "485299c03b0348069e9457b8",
-    "source": "8a8a2a5a8e06f2dd4da8cb82"
+    "guide": "763621885fa028fc4657f4e9",
+    "source": "62aff638cc98611825ba3391"
   },
   "PulsePackage": {
-    "guide": "8020682ab2e01a1f7db6a670",
-    "source": "63a63d950cd5e6b7b6a6692b"
+    "guide": "cec2366ea0e3ad9304058a33",
+    "source": "a0cd38ba93b480b312c0b55e"
   },
   "RemoteConfig": {
     "guide": "3bb032183f488f986216ac1e",
@@ -84,7 +92,7 @@
     "source": "d7cfc5e0a06a6dcddff73b1d"
   },
   "UI": {
-    "guide": "4caa0f8c8007bc44db56812d",
-    "source": "4aded053ff1903525924f4a2"
+    "guide": "d989b905c705cca18cee43a4",
+    "source": "ae582e42faef8845cc10ced6"
   }
 }

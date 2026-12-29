@@ -26,6 +26,7 @@
 | [Platform_DesignSystem](Packages/Platform/DesignSystem/Package.swift) | `DesignSystemAPI` — тема, токены и модели компонентов | `DesignSystemImpl` — компоненты SwiftUI и отрисовка графиков |
 | [Platform_StorageUsage](Packages/Platform/StorageUsage/README.md) | `StorageUsageAPI` — источники и размеры кешей | `StorageUsageImpl` — сводка и адресная очистка |
 | [Platform_EntityStore](Packages/Platform/EntityStore/README.md) | `EntityStoreAPI` — версии и операции над сущностями | `EntityStoreImpl` — снимки в памяти и подписки |
+| [Platform_NavigationKit](Packages/Platform/NavigationKit/README.md) | `NavigationKitAPI` — типизированные маршруты и ссылки | `NavigationKitImpl` — стек и регистрация обработчиков |
 | [Platform_StorageKit](Packages/Platform/StorageKit/README.md) | `StorageKitAPI` — флаги, типизированные ключи, секреты | `StorageKitImpl` — UserDefaults и Keychain по областям |
 | [Platform_Diagnostics](Packages/Platform/Diagnostics/README.md) | `DiagnosticsAPI` — протокол журнала и формат записи | `DiagnosticsImpl` — OSLog и ограниченный по размеру файл JSONL |
 | [Platform_DevSupport](Packages/Platform/DevSupport/README.md) | `DevSupportAPI` — настройки и протокол управления ими | `DevSupportImpl` — меню, просмотр журнала и каталог компонентов в Debug |
@@ -40,6 +41,10 @@
 Пакеты `NetworkKit`, `EntityStore` и `AppUpdate` подключены только для тестирования. В Debug раздел «Хранилище» показывает размер дискового кеша Files и позволяет очистить его. Рабочие экраны пока не требуют сетевого транспорта, проверки версий или загрузки фотографий. Демо использует локальный журнал с MetricsKit и Observation. Для отладки подключён отдельный набор ключей RemoteConfig.
 
 Префикс `Platform_` задаётся в имени пакета. В зависимостях SwiftPM для локального пакета указывайте имя каталога, например `.product(name: "StorageKitAPI", package: "StorageKit")`. Подключайте реализации в [AppComposition](PulsePackage/Sources/PulseImpl/AppComposition.swift), а в сервисах используйте протоколы из API. UI-таргеты могут напрямую использовать компоненты `DesignSystemImpl`.
+
+## Навигация
+
+После входа нажмите **О приложении** или откройте `pulse-demo://about` на симуляторе с активной сессией через `xcrun simctl openurl booted pulse-demo://about`. До входа ссылка не сохраняется. Провайдер авторизации получает URL первым. Маршруты приложения определены в Platform, экраны зарегистрированы в RootView. При выходе стек сбрасывается. [Как добавить маршрут](Packages/Platform/NavigationKit/README.md).
 
 ## Тестовые реализации
 

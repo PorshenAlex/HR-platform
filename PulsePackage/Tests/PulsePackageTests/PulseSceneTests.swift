@@ -44,6 +44,22 @@ struct PulseSceneTests {
         #expect(!scene.handle(URL(filePath: "/other")))
     }
 
+    @Test func routesOnlyWhileSignedInAndClearsOnTimeout() throws {
+        let login = TestAuthorization()
+        let debug = TestConfiguration()
+        debug.settings.lockDelay = .immediately
+        let scene = Platform(authorization: login, debug: debug, journal: DiagnosticFile())
+        let link = try #require(URL(string: "pulse-demo://about"))
+        #expect(!scene.handle(link))
+        login.state = .signedIn(Session(personID: "a", tenant: "b"))
+        #expect(scene.handle(link))
+        #expect(login.lastURL == link)
+        #expect(scene.router.path == [.about])
+        scene.didEnterBackground()
+        scene.willEnterForeground()
+        #expect(scene.router.path.isEmpty)
+    }
+
     @Test func resetsOnlyActiveSessionsAfterBackgrounding() {
         let login = TestAuthorization()
         let debug = TestConfiguration()

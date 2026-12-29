@@ -25,6 +25,17 @@ final class PulseUITests: XCTestCase {
         XCTAssertFalse(button.exists)
     }
 
+    func testAboutNavigation() {
+        let app = testApp()
+        app.launch()
+        signIn(app)
+        app.buttons["session.about"].tap()
+        XCTAssertTrue(app.staticTexts["about.description"].waitForExistence(timeout: 5))
+        attachScreenshot(app, name: "About")
+        app.buttons["about.back"].tap()
+        XCTAssertTrue(app.buttons["session.signOut"].waitForExistence(timeout: 5))
+    }
+
     func testDemoSignInAndSignOut() {
         let app = testApp()
         app.launch()
