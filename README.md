@@ -4,7 +4,7 @@
 
 ## Запуск
 
-1. Откройте [Pulse.xcworkspace](Pulse.xcworkspace) в Xcode 16 или новее. Проект использует Swift 6, SwiftUI и UIKit Scenes.
+1. Откройте [Pulse.xcodeproj](Pulse.xcodeproj) в Xcode 16 или новее. Проект использует Swift 6, SwiftUI и UIKit Scenes.
 2. Выберите схему `Pulse`, симулятор iPhone или iPad с iOS 17.0 или новее и нажмите ⌘R.
 3. Нажмите **Войти в деморежиме**. Появится экран «Деморежим» с кнопкой **Выйти**. При выходе или новом запуске приложение возвращается на экран входа.
 
@@ -12,9 +12,9 @@
 
 Экран входа на [iPhone](Docs/Screenshots/iPhone.png) и [iPad](Docs/Screenshots/iPad.png).
 
-## Структура workspace
+## Структура проекта
 
-[Pulse.xcworkspace](Pulse.xcworkspace/contents.xcworkspacedata) объединяет Xcode-проект и локальные пакеты SwiftPM. Открывайте workspace, чтобы Xcode видел продукт `PulsePackage` и [общую схему Pulse](Pulse.xcworkspace/xcshareddata/xcschemes/Pulse.xcscheme).
+В [Pulse.xcodeproj](Pulse.xcodeproj/project.pbxproj) приложение явно зависит от локального пакета `PulsePackage`. В навигатор проекта добавлены каталоги пакетов, чтобы [общая схема Pulse](Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme) запускала их тесты по ⌘U. При добавлении пакета включите его каталог в группу `Platform` без копирования файлов и добавьте тестовый таргет в **Edit Scheme → Test**.
 
 - В [App](App) находятся делегаты UIKit, иконки и манифест конфиденциальности. Приложение подключает один продукт [PulsePackage](PulsePackage/Package.swift).
 - [PulseAPI](PulsePackage/Sources/PulseAPI/PulseScene.swift) задаёт контракт сцены. [PulseImpl](PulsePackage/Sources/PulseImpl) собирает зависимости, создаёт окно и корневой экран, передаёт входящие URL и управляет временем жизни сессии.
@@ -35,7 +35,7 @@
 | [Platform_MetricsKit](Packages/Platform/MetricsKit/README.md) | `MetricsKitAPI` — событие, очередь и приёмник | `MetricsKitImpl` — накопление, разбиение на пакеты и повторы |
 | [Platform_Observation](Packages/Platform/Observation/README.md) | `ObservationAPI` — правила ротации и интерфейс экспорта | `ObservationImpl` — локальная упаковка JSONL в ZIP |
 
-Пакеты `NetworkKit`, `AppUpdate` и `Files` включены в workspace и схему тестирования. Рабочие экраны пока не требуют сетевого транспорта, проверки версий или загрузки фотографий. Демо использует локальный журнал с MetricsKit и Observation. Для отладки подключён отдельный набор ключей RemoteConfig.
+Пакеты `NetworkKit`, `AppUpdate` и `Files` подключены только для тестирования. Рабочие экраны пока не требуют сетевого транспорта, проверки версий или загрузки фотографий. Демо использует локальный журнал с MetricsKit и Observation. Для отладки подключён отдельный набор ключей RemoteConfig.
 
 Префикс `Platform_` задаётся в имени пакета. В зависимостях SwiftPM для локального пакета указывайте имя каталога, например `.product(name: "StorageKitAPI", package: "StorageKit")`. Подключайте реализации в [AppComposition](PulsePackage/Sources/PulseImpl/AppComposition.swift), а в сервисах используйте протоколы из API. UI-таргеты могут напрямую использовать компоненты `DesignSystemImpl`.
 
